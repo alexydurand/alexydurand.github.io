@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { gsap } from '../lib/gsap';
 import { hero, skills, ui } from '../data/content';
-import { easeInOut, range } from '../lib/motion';
+import { easeInOut, isCoarsePointer, range } from '../lib/motion';
 import Ghost from '../components/Ghost';
 import useScrollProgress from '../hooks/useScrollProgress';
 import useMediaQuery from '../hooks/useMediaQuery';
@@ -159,7 +159,8 @@ export default function Intro() {
         trigger: el,
         start: 'top top',
         end: 'bottom top',
-        scrub: true,
+        // Eased on a phone: there the scroll reaches the page in uneven steps, and the strips jerked along with it
+        scrub: isCoarsePointer() ? 0.5 : true,
         invalidateOnRefresh: true,
       };
       gsap.fromTo(data, { xPercent: -2 }, { xPercent: -30, ease: 'none', scrollTrigger: st });
@@ -173,7 +174,12 @@ export default function Intro() {
   }, [reducedMotion]);
 
   return (
-    <section aria-label={ui.intro} className="pointer-events-none relative">
+    // On a phone, --under is the room under the strips (more on a tall screen, the sentence sits higher), and Mes
+    // outils comes up over most of it: 4rem left, plus the bar's (lvh - svh), as between Mes projets and Mes compétences
+    <section
+      aria-label={ui.intro}
+      className="pointer-events-none relative [--under:clamp(7rem,100svh_-_27.5rem,11rem)] max-md:-mb-[calc(var(--under)-4rem+100lvh-100svh)]"
+    >
       {/* Laid over the hero: lets clicks through to its buttons, the band itself is hit only where its clip shows it */}
       <div ref={wrapper} className={reducedMotion ? undefined : '-mt-[100svh] h-[200svh]'}>
         {/* Pinned like the band but outside it: the band's clip must not cut the ghost */}
@@ -191,14 +197,13 @@ export default function Intro() {
             </svg>
           </div>
         )}
-        {/* Low on a phone, centred above: either way little room under the strips, Mes outils follows close.
-            As tall as the screen once a phone's address bar has shrunk (lvh): shorter, it left the fixed roses
-            (Hero.tsx) showing under it; the padding keeps the strips above the bar when it is out */}
+        {/* Low on a phone, centred above. As tall as the screen once a phone's address bar has shrunk (lvh): shorter,
+            it left the fixed roses (Hero.tsx) showing under it; the padding keeps the strips above the bar when it is out */}
         <div
           ref={band}
           data-theme="dark"
           style={reducedMotion ? undefined : { clipPath: 'inset(50%)' }}
-          className="bg-coal pointer-events-auto sticky top-0 flex min-h-lvh flex-col justify-end gap-16 overflow-hidden pt-24 pb-[calc(7rem+100lvh-100svh)] text-white md:justify-center md:gap-24 md:pb-0"
+          className="bg-coal pointer-events-auto sticky top-0 flex min-h-lvh flex-col justify-end gap-16 overflow-hidden pt-24 pb-[calc(var(--under)+100lvh-100svh)] text-white md:justify-center md:gap-24 md:pb-0"
         >
           <div
             ref={content}

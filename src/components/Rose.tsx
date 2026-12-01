@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { gsap } from '../lib/gsap';
 import { createAsciiRose } from '../lib/asciiRose';
-import { prefersReducedMotion } from '../lib/motion';
+import { isCoarsePointer, prefersReducedMotion } from '../lib/motion';
 
 // Turn speed (radians a second), slow as in the video
 const SPIN = 0.45;
@@ -27,10 +27,26 @@ export default function Rose({
     const rose = el && createAsciiRose(el);
     if (!el || !rose) return;
     const still = prefersReducedMotion();
+    // On a phone, once drawn as they are, they hold still while the page scrolls and turn on from there: every third
+    // image they made it miss frames
+    const touch = isCoarsePointer();
+    let scrolled = -Infinity;
+    const onScroll = () => {
+      scrolled = performance.now();
+    };
+    let drawn = -1;
+    let held = 0;
     // Like a terminal, not every frame: every other one while they bloom, every third once open (~5 ms an image,
     // 20 a second is smooth enough for a slow turn)
-    const tick = (time: number, _: number, frame: number) => {
-      if (frame % (grow.current < 1 ? 2 : 3) === 0) rose.draw(grow.current, time * SPIN);
+    const tick = (time: number, delta: number, frame: number) => {
+      const g = grow.current;
+      if (touch && g === drawn && performance.now() - scrolled < 200) {
+        held += delta / 1000;
+        return;
+      }
+      if (frame % (g < 1 ? 2 : 3)) return;
+      rose.draw(g, (time - held) * SPIN);
+      drawn = g;
     };
 
     const layout = () => {
@@ -50,7 +66,9 @@ export default function Rose({
     });
     resize.observe(el);
     seen.observe(el.closest('section') ?? el);
+    if (touch) window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      window.removeEventListener('scroll', onScroll);
       resize.disconnect();
       seen.disconnect();
       gsap.ticker.remove(tick);

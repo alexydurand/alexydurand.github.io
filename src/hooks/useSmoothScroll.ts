@@ -40,7 +40,9 @@ export default function useSmoothScroll() {
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
+    // syncTouch: on a phone too the page moves in step with the script; scrolled by Safari apart from it, the ghost
+    // (Intro), placed by the script a frame late, trembled beside the name
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, syncTouch: true });
     setLenis(lenis);
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);

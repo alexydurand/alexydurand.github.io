@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { gsap } from '../lib/gsap';
 import { hero, person } from '../data/content';
-import { prefersReducedMotion } from '../lib/motion';
+import { isCoarsePointer, prefersReducedMotion } from '../lib/motion';
 import { scrollToHash } from '../lib/scroll';
 import Rose from '../components/Rose';
 
@@ -79,7 +79,9 @@ export default function Hero() {
         });
       }
 
-      // The name lags behind the scroll; the roses, fixed, rise slower still (see below)
+      // The name lags behind the scroll; the roses, fixed, rise slower still (see below). Not on a phone: there the
+      // page scrolls apart from the script, which moved them a frame late, and they trembled beside the buttons
+      if (isCoarsePointer()) return;
       const scrollTrigger = { trigger: el, start: 'top top', end: 'bottom top', scrub: 0 };
       gsap.to('[data-layer="title"]', { yPercent: 40, ease: 'none', scrollTrigger });
       gsap.to(rise.current, {
@@ -114,7 +116,7 @@ export default function Hero() {
     >
       <div className="relative h-svh min-h-[560px]">
         {/* The roses on the right, under the bar, the red one and the stem running out at the bottom; on a tall
-            screen across, the flowers above the name, the rest behind it. Fixed, rising only RISE of the scroll (their
+            screen across, the flowers above the name, the rest behind it. Fixed, rising only RISE of the scroll (not on a phone; their
             canvas reaches as far below the screen) to show the red one, until the band grown from the ghost
             (Intro.tsx), painted over them, covers them; Rose.tsx hides them once the home page has left. lvh: the
             size does not change with a phone's address bar. Before the clipped box below, which paints over them */}

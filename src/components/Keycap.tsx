@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
+import useNear from '../hooks/useNear';
 import clsx from '../lib/clsx';
 import { keyGlyph, LIGHT_KEYS } from '../lib/keys';
 
@@ -9,8 +10,10 @@ const WALL =
   'linear-gradient(color-mix(in oklab, var(--key), black 30%), color-mix(in oklab, var(--key), black 40%))';
 const STEP = 0.06;
 const TAPER = 0.0125;
-const at = (i: number): CSSProperties => ({
-  transform: `translateZ(calc(var(--k) * ${i * STEP}))`,
+// Flat while far from the screen: each key is two 3D layers or more, and the page's hundred keys made every frame
+// of a scroll cost
+const at = (i: number, near: boolean): CSSProperties => ({
+  transform: near ? `translateZ(calc(var(--k) * ${i * STEP}))` : undefined,
   inset: `calc(var(--k) * ${i * TAPER})`,
 });
 
@@ -36,9 +39,16 @@ export default function Keycap({
 }) {
   const glyph = keyGlyph(logo);
   const mask = glyph && `url("${glyph}") center / contain no-repeat`;
+  // Near by its section, not by itself: the carousel's cards clip their keys, which would rise only once inside
+  const section = useRef<Element | null>(null);
+  const near = useNear(section);
+  const place = useCallback((el: HTMLSpanElement | null) => {
+    section.current = el && (el.closest('section') ?? el);
+  }, []);
   return (
     <>
       <span
+        ref={place}
         aria-hidden
         style={logo ? ({ '--key': `var(--color-key-${logo})` } as CSSProperties) : undefined}
         // Pressed by squashing the walls toward the board (scale Z from z = 0), never through it: walls sunk under
@@ -46,7 +56,8 @@ export default function Keycap({
         // 0.17 of a key (0.21 while clicked) out of its 0.36. Down quick (expo), back up smooth (quart): a
         // transition takes the timing of the state it goes to
         className={clsx(
-          'ease-out-quart pointer-events-none absolute inset-0 transition-transform duration-300 transform-3d',
+          'ease-out-quart pointer-events-none absolute inset-0 transition-transform duration-300',
+          near && 'transform-3d',
           pressed
             ? 'ease-out-expo scale-z-[0.53] duration-150 group-active:scale-z-[0.42] group-active:duration-75'
             : pressed === undefined &&
@@ -57,13 +68,13 @@ export default function Keycap({
           Array.from({ length: WALLS }, (_, i) => (
             <span
               key={i}
-              style={{ ...at(i), background: WALL }}
+              style={{ ...at(i, near), background: WALL }}
               className="absolute rounded-[calc(var(--k)*0.26)]"
             />
           ))}
         <span
           style={{
-            ...at(WALLS),
+            ...at(WALLS, near),
             background:
               'radial-gradient(85% 75% at 38% 28%, rgb(255 255 255 / var(--shine, 0.3)), rgb(255 255 255 / 0) 62%), var(--key)',
             boxShadow:
@@ -85,7 +96,7 @@ export default function Keycap({
         </span>
       </span>
       {/* Where the top stands at rest: it catches the pointer, and never moves */}
-      <span style={at(WALLS)} className="pointer-events-auto absolute" />
+      <span style={at(WALLS, near)} className="pointer-events-auto absolute" />
     </>
   );
 }
