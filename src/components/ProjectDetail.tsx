@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { butLinks, ui, type Project } from '../data/content';
 import { prefersReducedMotion } from '../lib/motion';
 import { lockScroll } from '../lib/scroll';
+import PokeValeurMap from './PokeValeurMap';
 import ProjectFragment from './ProjectFragment';
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -204,10 +205,11 @@ export default function ProjectDetail({
             ref={picture}
             aria-hidden
             // Not on a phone: a thin strip of it above the text looked cut off
-            className="relative min-h-28 flex-[1_1_13rem] max-md:hidden lg:min-h-[min(30rem,75svh)] lg:flex-[1_1_50%]"
+            // PokéValeur's map needs more height on a tablet to stay legible: the text shrinks to make room
+            className={`relative min-h-28 flex-[1_1_13rem] max-md:hidden lg:min-h-[min(30rem,75svh)] lg:flex-[1_1_50%] ${p.id === 'pokevaleur' ? 'md:max-lg:min-h-[18.5rem]' : ''}`}
           >
             <div className="absolute inset-0">
-              <ProjectFragment id={p.id} />
+              {p.id === 'pokevaleur' ? <PokeValeurMap /> : <ProjectFragment id={p.id} />}
             </div>
           </div>
           {/* Sizes in em: fit() only has to change the font size of this block */}
