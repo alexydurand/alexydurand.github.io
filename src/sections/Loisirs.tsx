@@ -76,7 +76,7 @@ export default function Loisirs() {
                         <span
                           aria-hidden
                           style={{ '--key': 'var(--color-ink)' } as CSSProperties}
-                          className="pointer-events-none relative mb-2 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] transform-3d [--k:3rem] md:[--k:3.5rem]"
+                          className="pointer-events-none relative mb-2 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] [--k:3rem] transform-3d md:[--k:3.5rem]"
                         >
                           <Keycap
                             light

@@ -4,10 +4,19 @@ import { easeInOut, range } from './motion';
  * The roses of the home page, drawn in characters like a terminal (after a video Alexy filmed): 3D flowers of petals
  * set in a spiral, turning, lit and written cell by cell, the brightest parts with the word "alexy", the others with
  * denser and denser signs. A pink rose on top, a smaller red one on a branch lower down, on one green stem with two
- * leaves that runs down out of the canvas. `grow` (0 to 1) plays the arrival: the word alone, a bud that grows,
- * whitish then pink, opens and pushes out its stem, on which the red rose then blooms.
+ * leaves that runs down out of the canvas. `grow` (0 to 1) plays the arrival: a prompt in which "alexy" is typed, a
+ * bud that grows, whitish then pink, opens and pushes out its stem, on which the red rose then blooms.
  */
 
+/** Written first, like a message to an AI: the sign alone, then the word; its size, and how far under the
+ * bud that sucks it in (CSS pixels) */
+const PROMPT = '> alexy';
+const PROMPT_SIZE = 18;
+const DROP = 64;
+/** `grow` once the prompt is typed and the bud shows */
+export const TYPED = 0.15;
+
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const WORD = 'alexy ';
 /** The word's letters, then the shades from faint to dense */
 export const GLYPHS = 'alexy.:ioX';
@@ -131,13 +140,13 @@ interface Patch {
   nv: number;
 }
 
-/** A fixed number from 0 to 1 for each cell, scattered */
 /** The cell (column, row) where the bud grows: the pink flower's heart, kept in place while it grows (render()) */
 const budCell = (g: RoseGrid) => [
   g.cols / 2 - g.centerX * g.unitX,
   g.rows / 2 + (g.centerY - HEAD_Y) * g.unitY,
 ];
 
+/** A fixed number from 0 to 1 for each cell, scattered */
 const scatter = (c: number) => {
   const x = Math.sin(c * 12.9898) * 43758.5453;
   return x - Math.floor(x);
@@ -417,22 +426,9 @@ export function createRoseModel(density: number, side = 1) {
   function render(grid: RoseGrid, grow: number, angle: number, head = false) {
     const { cols, rows, unitX, unitY, glyph, tone, depth, light } = grid;
     glyph.fill(EMPTY);
-    if (grow <= 0) return;
+    if (grow < TYPED) return;
     const cx = cols / 2;
     const cy = rows / 2;
-    // The word where the bud will be, typed, then fading while the bud shows round it
-    const word = () => {
-      const typed = Math.ceil(range(grow, 0.02, 0.1) * 5);
-      const level = Math.round((TONES - 1) * (1 - range(grow, 0.18, 0.32)));
-      const [hx, hy] = budCell(grid);
-      const row = Math.floor(hy) * cols;
-      for (let i = 0; i < typed && level > 0; i++) {
-        const c = row + Math.floor(hx - 2.5) + i;
-        glyph[c] = i;
-        tone[c] = PETAL * TONES + level;
-      }
-    };
-    if (grow < 0.15) return word();
 
     const bloom = easeInOut(range(grow, 0.3, 0.95));
     const grown = easeInOut(range(grow, 0.4, 0.97));
@@ -440,11 +436,10 @@ export function createRoseModel(density: number, side = 1) {
     const out = easeInOut(range(grow, 0.6, 0.8));
     const red = RED_SIZE * easeInOut(range(grow, 0.78, 0.98));
     build(bloom, grown, out);
-    // From a bud about as wide as the word to the whole rose filling the grid
-    const tiny = 5 / (0.6 * unitX);
-    const scale = tiny ** (1 - easeInOut(range(grow, 0.15, 0.82)));
+    // From a small bud over the prompt to the whole rose filling the grid
+    const scale = 0.2 ** (1 - easeInOut(range(grow, TYPED, 0.82)));
     // The camera, a little above, frames the whole from the start: the bud grows where the flower ends up (budCell),
-    // and only the canvas moves it from the middle of the screen (Hero.tsx) — the camera moving as well sent it up
+    // and only the canvas moves it up from the middle of the screen (Hero.tsx) — the camera moving as well sent it
     // out of the screen and back. Each flower turns on its own axis, which leans towards the viewer as it opens: its
     // face shows, as in the video; the stem stays upright
     const tx = grid.centerX;
@@ -531,8 +526,8 @@ export function createRoseModel(density: number, side = 1) {
 
     // What makes the petals read, as in the video: a cell with nearer petals round it lies in their shadow
     const gap = GAP * scale;
-    // The bud shows little by little round the word, cell after cell in a scattered order
-    const shown = range(grow, 0.15, 0.32);
+    // The bud shows little by little, cell after cell in a scattered order
+    const shown = range(grow, TYPED, 0.32);
     for (let c = 0; c < cols * rows; c++) {
       const d = depth[c];
       if (d === -Infinity) continue;
@@ -578,7 +573,6 @@ export function createRoseModel(density: number, side = 1) {
       } else glyph[c] = SHADE + Math.min(SHADES - 1, Math.floor((l / LETTERS) * SHADES));
       tone[c] = m * TONES + Math.min(TONES - 1, Math.floor(l * TONES));
     }
-    if (shown < 1) word();
   }
 
   /**
@@ -619,34 +613,53 @@ type Rgb = [number, number, number];
 const mix = (a: Rgb, b: Rgb, t: number): Rgb =>
   [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as Rgb;
 
+/** What the drawing needs to know of the page, which a worker cannot read (rose.worker.ts) */
+export function roseView(canvas: HTMLCanvasElement) {
+  const css = getComputedStyle(document.documentElement);
+  return {
+    w: canvas.clientWidth,
+    h: canvas.clientHeight,
+    dpr: Math.min(devicePixelRatio || 1, 2),
+    screen: innerHeight,
+    tall: matchMedia('(max-aspect-ratio: 5/4)').matches,
+    // Hex tokens of index.css: the black, then the materials in their order
+    colors: ['coal', 'rose', 'aurora', 'rose-heart', 'rose-red'].map((name): Rgb => {
+      const n = parseInt(css.getPropertyValue(`--color-${name}`).trim().slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }),
+  };
+}
+export type RoseView = ReturnType<typeof roseView>;
+
+/** A canvas to draw aside, in the page or in a worker */
+const sheet = () =>
+  typeof document === 'undefined'
+    ? (new OffscreenCanvas(1, 1) as unknown as HTMLCanvasElement)
+    : document.createElement('canvas');
+
 /**
  * Draws the roses on a canvas, each cell copied from an atlas of every glyph in every tone (one fillText per cell
- * was too slow). Colours from the theme's tokens. Call resize() once laid out, then draw() for each frame.
+ * was too slow). Colours from the theme's tokens. Call resize() with its roseView() once laid out, then draw() for each frame.
  */
 export function createAsciiRose(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const css = getComputedStyle(document.documentElement);
-  // Hex tokens of index.css
-  const token = (name: string): Rgb => {
-    const n = parseInt(css.getPropertyValue(`--color-${name}`).trim().slice(1), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  };
-  const black = token('coal');
+  let black: Rgb;
   const white: Rgb = [255, 255, 255];
   // In the order of the materials
-  const materials = [token('rose'), token('aurora'), token('rose-heart'), token('rose-red')];
+  let materials: Rgb[];
   // Dark to the material's colour, then towards white for the brightest
   const shade = (c: Rgb, l: number) =>
     l < 0.45 ? mix(mix(black, c, 0.5), c, l / 0.45) : mix(c, white, ((l - 0.45) / 0.55) * 0.65);
-  const atlas = document.createElement('canvas');
+  const atlas = sheet();
   // The halo: the drawing shrunk, then laid back over it blown up, blurred by the stretch
-  const halo = document.createElement('canvas');
+  const halo = sheet();
   const haloCtx = halo.getContext('2d');
   let grid: RoseGrid | null = null;
   let model: ReturnType<typeof createRoseModel>;
   let gw = 0;
   let gh = 0;
+  let view: RoseView;
 
   /**
    * Lays the grid out at the canvas's size: the pink flower 60% of the screen's height wide (no more than 80% of the
@@ -654,11 +667,11 @@ export function createAsciiRose(canvas: HTMLCanvasElement) {
    * screen (Hero.tsx sets the name under the flowers then) 56% of the width, its middle at 40% of it, and the red one
    * on the right: the name on the left hides less of it
    */
-  function resize() {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
+  function resize(to: RoseView) {
+    const { w, h, dpr, tall } = to;
     if (!w || !h) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    view = to;
+    [black, ...materials] = to.colors;
     // About 130 cells across, the density of the video, but not finer than a texture of glyphs (phones)
     const cell = Math.min(6, Math.max(3, w / 130));
     gw = Math.round(cell * dpr);
@@ -673,8 +686,7 @@ export function createAsciiRose(canvas: HTMLCanvasElement) {
     halo.height = Math.ceil(height / 12);
     // Where the flower is does not depend on how finely it is sampled: a coarse one to measure
     const box = createRoseModel(20).measure();
-    const tall = matchMedia('(max-aspect-ratio: 5/4)').matches;
-    const span = tall ? 0.56 * w : Math.min(0.6 * innerHeight, 0.8 * w);
+    const span = tall ? 0.56 * w : Math.min(0.6 * to.screen, 0.8 * w);
     const unit = (span * dpr) / (box.right - box.left);
     // 1.5 points per cell, at most 80 per unit: more filled no hole and cost too much on a phone (~3 ms an image)
     model = createRoseModel(Math.min(80, (1.5 * unit) / Math.min(gw, gh)), tall ? -1 : 1);
@@ -691,7 +703,7 @@ export function createAsciiRose(canvas: HTMLCanvasElement) {
     atlas.width = GLYPHS.length * gw;
     atlas.height = materials.length * TONES * gh;
     const a = atlas.getContext('2d')!;
-    a.font = `700 ${Math.round(gh * 0.86)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+    a.font = `700 ${Math.round(gh * 0.86)}px ${MONO}`;
     a.textAlign = 'center';
     a.textBaseline = 'middle';
     materials.forEach((c, m) => {
@@ -724,26 +736,52 @@ export function createAsciiRose(canvas: HTMLCanvasElement) {
         gh,
       );
     }
-    if (!haloCtx || !GLOW) return;
-    haloCtx.clearRect(0, 0, halo.width, halo.height);
-    haloCtx.imageSmoothingQuality = 'high';
-    haloCtx.drawImage(canvas, 0, 0, halo.width, halo.height);
+    if (haloCtx) {
+      haloCtx.clearRect(0, 0, halo.width, halo.height);
+      haloCtx.imageSmoothingQuality = 'high';
+      haloCtx.drawImage(canvas, 0, 0, halo.width, halo.height);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = GLOW;
+      ctx.drawImage(halo, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+    // Over the halo, which blotched it: the prompt, typed under the bud's place, then sucked up into it as by a
+    // funnel, the middle letters first, each shrinking
+    const pulled = range(grow, TYPED + 0.04, 0.5);
+    if (pulled === 1) return;
+    const [col, row] = budCell(grid);
+    const typed = 1 + Math.round(range(grow, 0.05, 0.12) * (PROMPT.length - 1));
+    const half = (PROMPT.length - 1) / 2;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = GLOW;
-    ctx.drawImage(halo, 0, 0, canvas.width, canvas.height);
+    ctx.font = `700 ${PROMPT_SIZE * view.dpr}px ${MONO}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = `rgb(${shade(materials[PETAL], 1).join(' ')})`;
+    const step = ctx.measureText('x').width;
+    for (let i = 0; i < typed; i++) {
+      const wait = (0.45 * Math.abs(i - half)) / half;
+      const t = range(pulled, wait, wait + 0.55) ** 2;
+      const size = 1 - 0.7 * t;
+      ctx.globalAlpha = 1 - t ** 3;
+      ctx.setTransform(
+        size,
+        0,
+        0,
+        size,
+        col * gw + (i - half) * step * (1 - t) ** 2,
+        row * gh + DROP * view.dpr * (1 - t),
+      );
+      ctx.fillText(PROMPT[i], 0, 0);
+    }
     ctx.restore();
   }
 
-  /** Where the bud grows, in CSS pixels from the canvas's top left: Hero.tsx starts it in the middle of the screen */
-  function bud() {
+  /** Where the prompt is typed, in CSS pixels from the canvas's top: Hero.tsx starts it halfway down the screen */
+  function prompt() {
     if (!grid) return null;
-    const [col, row] = budCell(grid);
-    return {
-      x: (col * gw * canvas.clientWidth) / canvas.width,
-      y: (row * gh * canvas.clientHeight) / canvas.height,
-    };
+    return (budCell(grid)[1] * gh * view.h) / canvas.height + DROP;
   }
 
-  return { resize, draw, bud };
+  return { resize, draw, prompt };
 }

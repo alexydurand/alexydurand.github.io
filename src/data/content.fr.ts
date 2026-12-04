@@ -222,39 +222,6 @@ export const butLinks = {
 
 export const projects: Project[] = [
   {
-    id: 'killkeny',
-    title: 'Kill Keny : site et application',
-    kind: 'Projet universitaire',
-    context: 'SAE de 3e année · IUT de Blagnac · équipe de 5',
-    status: 'En cours',
-    stack: ['Vue', 'Pinia', 'Node.js', 'Express', 'MariaDB', 'WordPress', 'Git'],
-    summary:
-      'Pour Kill Keny, un vrai groupe de reprises, nous réalisons un site vitrine WordPress et une application web installable (PWA) qui centralisera agenda, setlists, contrats et matériel. Je travaille surtout sur l’application : front en Vue, back en Express.',
-    did: [
-      'Fait : cadrage avec la cliente, cahier des charges et maquettes, en méthode Scrum.',
-      'Fait : inscription et connexion sécurisées (bcrypt, JWT en cookie httpOnly), navigation responsive, mode sombre.',
-      'Fait : les groupes, où chaque membre n’accède qu’aux données de son groupe. À venir : agenda, setlists, contrats PDF.',
-    ],
-    competences: [
-      {
-        skill: 'Réaliser',
-        how: 'Je développe le front en Vue et le back en Express d’une application installable, utilisable sur téléphone comme sur ordinateur.',
-      },
-      {
-        skill: 'Gérer',
-        how: 'Je protège les données des utilisateurs : mots de passe hachés avec bcrypt, et chaque membre n’accède qu’aux données de son groupe.',
-      },
-      {
-        skill: 'Conduire',
-        how: 'Avec la cliente, nous avons cadré le besoin, écrit le cahier des charges et les maquettes, puis avancé en Scrum.',
-      },
-      {
-        skill: 'Collaborer',
-        how: 'Nous sommes cinq : je travaille surtout sur l’application et nous partageons le code avec Git.',
-      },
-    ],
-  },
-  {
     id: 'pokevaleur',
     title: 'PokéValeur : ma collection Pokémon en euros',
     kind: 'Projet personnel',
@@ -289,6 +256,39 @@ export const projects: Project[] = [
       {
         skill: 'Conduire',
         how: 'J’ai écrit le cahier des charges, puis avancé en cinq étapes, chacune validée avant la suivante, avec un journal de décisions.',
+      },
+    ],
+  },
+  {
+    id: 'killkeny',
+    title: 'Kill Keny : site et application',
+    kind: 'Projet universitaire',
+    context: 'SAE de 3e année · IUT de Blagnac · équipe de 5',
+    status: 'En cours',
+    stack: ['Vue', 'Pinia', 'Node.js', 'Express', 'MariaDB', 'WordPress', 'Git'],
+    summary:
+      'Pour Kill Keny, un vrai groupe de reprises, nous réalisons un site vitrine WordPress et une application web installable (PWA) qui centralisera agenda, setlists, contrats et matériel. Je travaille surtout sur l’application : front en Vue, back en Express.',
+    did: [
+      'Fait : cadrage avec la cliente, cahier des charges et maquettes, en méthode Scrum.',
+      'Fait : inscription et connexion sécurisées (bcrypt, JWT en cookie httpOnly), navigation responsive, mode sombre.',
+      'Fait : les groupes, où chaque membre n’accède qu’aux données de son groupe. À venir : agenda, setlists, contrats PDF.',
+    ],
+    competences: [
+      {
+        skill: 'Réaliser',
+        how: 'Je développe le front en Vue et le back en Express d’une application installable, utilisable sur téléphone comme sur ordinateur.',
+      },
+      {
+        skill: 'Gérer',
+        how: 'Je protège les données des utilisateurs : mots de passe hachés avec bcrypt, et chaque membre n’accède qu’aux données de son groupe.',
+      },
+      {
+        skill: 'Conduire',
+        how: 'Avec la cliente, nous avons cadré le besoin, écrit le cahier des charges et les maquettes, puis avancé en Scrum.',
+      },
+      {
+        skill: 'Collaborer',
+        how: 'Nous sommes cinq : je travaille surtout sur l’application et nous partageons le code avec Git.',
       },
     ],
   },

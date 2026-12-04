@@ -1,7 +1,8 @@
 import { type MouseEvent } from 'react';
 import { nav, person, ui } from '../data/content';
 import { scrollToHash } from '../lib/scroll';
-import Aurora from '../components/Aurora';
+import { createAurora } from '../lib/aurora';
+import ShaderCanvas from '../components/ShaderCanvas';
 
 const LINK = 'py-1 underline-offset-4 transition-colors hover:text-accent hover:underline';
 
@@ -47,7 +48,7 @@ export default function Footer() {
           contact rows end */}
       <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_45%)]">
         {/* taste-skill-ignore: a mask, the sky must not stop on a hard line */}
-        <Aurora />
+        <ShaderCanvas create={createAurora} />
       </div>
       <div className="relative pt-[clamp(160px,22vw,320px)] pb-8">
         <div className="frame">
@@ -60,7 +61,7 @@ export default function Footer() {
                 <a
                   href={person.cv}
                   download
-                  className="bg-accent text-body text-accent-ink hover:bg-accent-deep inline-flex min-h-12 items-center rounded-full px-6 font-medium transition-colors"
+                  className="bg-accent text-body text-accent-ink ease-out-quart relative inline-flex min-h-12 items-center rounded-full px-6 font-medium transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0"
                 >
                   {ui.downloadCv}
                 </a>

@@ -15,7 +15,6 @@
   --color-coal: #0c0b0a;
   --color-muted: #6c675e;
   --color-accent: #12110f;
-  --color-accent-deep: #34312c;
   --color-accent-ink: #ffffff;
   --color-orange: #e77d2f;
   --color-stage: #0c0b0a;
@@ -122,8 +121,6 @@ html.dark {
   --color-ink: #f1eee6;
   --color-muted: #a39c90;
   --color-accent: #f1eee6;
-  /* Hover of the light buttons: the green of the northern lights, a beige barely showed it */
-  --color-accent-deep: var(--color-aurora);
   --color-accent-ink: #0c0b0a;
 }
 
@@ -135,7 +132,6 @@ html.dark .keep-light {
   --color-ink: #12110f;
   --color-muted: #6c675e;
   --color-accent: #12110f;
-  --color-accent-deep: #34312c;
   --color-accent-ink: #ffffff;
 }
 

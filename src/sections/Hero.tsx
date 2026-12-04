@@ -3,13 +3,17 @@ import { gsap } from '../lib/gsap';
 import { hero, person } from '../data/content';
 import { isCoarsePointer, prefersReducedMotion } from '../lib/motion';
 import { scrollToHash } from '../lib/scroll';
+import { TYPED } from '../lib/asciiRose';
+import { createSigns } from '../lib/signs';
 import Rose from '../components/Rose';
+import ShaderCanvas from '../components/ShaderCanvas';
 
 // Each word rises out of a line just under its letters (room for the descender of the y)
 const mask = 'inline-block [clip-path:inset(-0.3em_-0.1em_-0.25em)]';
 
-// How long the roses take to bloom in the middle of the screen (s), before they move aside
-const BLOOM = 2.4;
+// How long the prompt "> alexy" takes to be typed, then the roses to bloom out of it (s)
+const PROMPT = 1.7;
+const BLOOM = 2;
 // Share of the scroll the roses follow while the home page leaves (their box reaches 35svh below the screen)
 const RISE = 0.35;
 
@@ -17,9 +21,9 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const rise = useRef<HTMLDivElement>(null);
   const roseBox = useRef<HTMLDivElement>(null);
-  // How far the roses' arrival has played, 0 to 1 (Rose.tsx reads it every frame), and where their bud grows
+  // How far the roses' arrival has played, 0 to 1 (Rose.tsx reads it every frame), and how far down the prompt is typed
   const grow = useRef(1);
-  const bud = useRef<{ x: number; y: number }>(null);
+  const promptY = useRef<number>(null);
 
   // Before the first paint, so that nothing shows in its final place for a frame
   useLayoutEffect(() => {
@@ -32,8 +36,8 @@ export default function Hero() {
     let stopSkip = () => {};
     const ctx = gsap.context(() => {
       // Arrival, after the Velde site: the name rises out of its line and its ghost pops up in place of a ®;
-      // then the bar and the buttons appear. Once the roses have bloomed and move aside
-      const at = intro ? BLOOM : 0;
+      // then the bar and the buttons appear. As the roses finish blooming
+      const at = intro ? PROMPT + BLOOM - 0.5 : 0;
       const tl = gsap
         .timeline({ defaults: { ease: 'expo.out' }, paused: intro })
         .from('[data-hero-word]', { yPercent: 140, duration: 1, stagger: 0.08 }, at)
@@ -49,24 +53,18 @@ export default function Hero() {
         );
       if (!intro) tl.from(box, { opacity: 0, duration: 1.2, ease: 'power1.inOut' }, 0.2);
       else {
-        // On the black screen the word "alexy" appears in the middle and blooms into the roses (Rose.tsx), which
-        // then glide to their place beside the name
+        // On the black screen "> alexy" is typed halfway down the screen, where the pink rose is across, and
+        // blooms into the roses (Rose.tsx) while they rise to their place
         grow.current = 0;
-        // Once the font is there (a second at most), so that their place does not move under them
+        const y = innerHeight / 2 - (box.getBoundingClientRect().top + (promptY.current ?? 0));
+        tl.to(grow, { current: TYPED, duration: PROMPT, ease: 'none' }, 0)
+          .to(grow, { current: 1, duration: BLOOM, ease: 'none' }, PROMPT)
+          .from(box, { y, duration: BLOOM, ease: 'power2.inOut' }, PROMPT)
+          .from('[data-hero-signs]', { opacity: 0, duration: BLOOM, ease: 'power1.in' }, PROMPT);
+        // Once the font is there (a second at most); the ">" waits on the screen until then
         Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1000))]).then(() => {
           if (cancelled) return;
-          ctx.add(() => {
-            // The bud in the middle of the screen; it grows in place, then the whole glides in one move
-            const r = box.getBoundingClientRect();
-            const at = bud.current ?? { x: r.width / 2, y: r.height / 2 };
-            gsap.set(box, {
-              x: innerWidth / 2 - (r.left + at.x),
-              y: innerHeight / 2 - (r.top + at.y),
-            });
-            tl.to(grow, { current: 1, duration: BLOOM, ease: 'none' }, 0)
-              .to(box, { x: 0, y: 0, duration: 1.2, ease: 'power3.inOut' }, BLOOM - 0.4)
-              .play();
-          });
+          tl.play();
           // A click, a scroll or a key skips to the end
           const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
           const skip = () => {
@@ -97,8 +95,8 @@ export default function Hero() {
     };
   }, []);
 
-  const onBud = useCallback((at: { x: number; y: number } | null) => {
-    bud.current = at;
+  const onPrompt = useCallback((y: number | null) => {
+    promptY.current = y;
   }, []);
 
   const toContact = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -115,6 +113,15 @@ export default function Hero() {
       className="bg-coal relative"
     >
       <div className="relative h-svh min-h-[560px]">
+        {/* Black while the prompt is typed, then comes up with the roses */}
+        <div data-hero-signs className="absolute inset-0">
+          <ShaderCanvas create={createSigns} />
+          {/* None behind the words of the bar (Header.tsx), which stays over them as the page scrolls */}
+          <div className="frame sticky top-0 flex h-16 items-center justify-between md:h-20">
+            <span className="bg-coal h-4 w-28 shadow-[0_0_1rem_1rem_var(--color-coal)]" />
+            <span className="bg-coal h-4 w-10 shadow-[0_0_1rem_1rem_var(--color-coal)] lg:w-[43rem]" />
+          </div>
+        </div>
         {/* The roses on the right, under the bar, the red one and the stem running out at the bottom; on a tall
             screen across, the flowers above the name, the rest behind it. Fixed, rising only RISE of the scroll (not on a phone; their
             canvas reaches as far below the screen) to show the red one, until the band grown from the ghost
@@ -125,7 +132,7 @@ export default function Hero() {
           className="fixed top-20 right-0 h-[calc(100lvh-5rem+35svh)] w-[60%] motion-reduce:absolute [@media(max-aspect-ratio:5/4)]:w-full"
         >
           <div ref={roseBox} className="size-full">
-            <Rose grow={grow} onBud={onBud} />
+            <Rose grow={grow} onPrompt={onPrompt} />
           </div>
         </div>
         <div className="absolute inset-0 overflow-hidden">
@@ -176,7 +183,7 @@ export default function Hero() {
             <a
               href={person.cv}
               download
-              className="bg-accent text-body text-accent-ink hover:bg-accent-deep inline-flex min-h-12 items-center px-6 font-medium whitespace-nowrap transition-colors duration-200 active:translate-y-px"
+              className="bg-accent text-body text-accent-ink ease-out-quart relative inline-flex min-h-12 items-center px-6 font-medium whitespace-nowrap transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0"
             >
               {hero.action}
             </a>
