@@ -167,13 +167,16 @@ export default function Stage() {
                 >
                   {String(i + 1).padStart(2, '0')}
                 </p>
-                <p className="mt-3 text-[clamp(1.375rem,1.1rem+1vw,2rem)] font-medium text-balance">
+                <p className="mt-4 text-[clamp(1.625rem,1.2rem+1.6vw,2.5rem)] leading-tight font-medium text-balance">
                   {m.title}
                 </p>
-                <p className="text-lead mt-2 max-w-[52ch] text-pretty text-white/70">{m.detail}</p>
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-                  {/* Only the panel shown has its keys: fewer 3D layers */}
-                  {i === active && <MissionKeys tools={m.tools} walls={near} />}
+                <p className="mt-3 max-w-[52ch] text-[clamp(1.375rem,1.2rem+0.8vw,1.875rem)] leading-snug text-pretty text-white/70">
+                  {m.detail}
+                </p>
+                <div className="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                  {/* Every panel has its keys, so that each is as tall as when shown (the grid cell takes the
+                      tallest; without them, the tabs moved). Walls only for the one shown */}
+                  <MissionKeys tools={m.tools} walls={near && i === active} />
                   {m.url && (
                     <a
                       href={m.url}

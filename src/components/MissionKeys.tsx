@@ -23,7 +23,7 @@ export default function MissionKeys({ tools, walls }: { tools: string[]; walls: 
       <div
         style={
           {
-            '--k': 'clamp(2.75rem, 1.6rem + 2vw, 3.75rem)',
+            '--k': 'clamp(3.25rem, 2rem + 2.4vw, 4.5rem)',
             gridTemplateColumns: `repeat(${keys.length}, var(--k))`,
             transform: 'rotateX(38deg) rotateZ(-24deg)',
           } as CSSProperties
