@@ -5,21 +5,10 @@ import useNear from '../hooks/useNear';
 import useReveal from '../hooks/useReveal';
 import clsx from '../lib/clsx';
 
-// On a phone the address may take two lines: only ever before the @
-const [user, domain] = person.email.split('@');
-const rows = () => [
-  {
-    label: (
-      <>
-        {user}
-        <wbr />@{domain}
-      </>
-    ),
-    href: `mailto:${person.email}`,
-    note: ui.email,
-  },
-  { label: 'LinkedIn', href: person.linkedin, note: person.linkedinLabel, external: true },
-  { label: 'GitHub', href: person.github, note: person.githubLabel, external: true },
+// The address is the title row's link (Écrivez-moi): no row of its own
+const ROWS = [
+  { label: 'LinkedIn', href: person.linkedin, note: person.linkedinLabel },
+  { label: 'GitHub', href: person.github, note: person.githubLabel },
 ];
 
 function Arrow({ className }: { className?: string }) {
@@ -80,11 +69,12 @@ export default function Contact() {
       </h2>
 
       <ul>
-        {rows().map((row, i) => (
+        {ROWS.map((row, i) => (
           <li key={row.href} className={clsx(i % 2 ? 'bg-bg' : 'bg-surface')}>
             <a
               href={row.href}
-              {...(row.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+              target="_blank"
+              rel="noreferrer"
               className="group frame flex min-h-[96px] items-end justify-between gap-6 pt-8 pb-5 md:min-h-[150px]"
             >
               {/* The reveal animates the wrapper; the hover shift moves the text inside it */}
@@ -100,8 +90,8 @@ export default function Contact() {
             </a>
           </li>
         ))}
-        {/* Black like LinkedIn: after GitHub's grey row the colours keep alternating */}
-        <li className="bg-bg">
+        {/* Grey like LinkedIn: after GitHub's black row the colours keep alternating */}
+        <li className="bg-surface">
           <a
             href="https://www.openstreetmap.org/search?query=Blagnac"
             target="_blank"
@@ -109,7 +99,7 @@ export default function Contact() {
             className="group frame flex min-h-[96px] items-end justify-between gap-6 pt-8 pb-5 md:min-h-[150px]"
           >
             {/* Revealed with the rows above: shown alone, it appeared before them */}
-            <span data-reveal={rows().length} className="block min-w-0">
+            <span data-reveal={ROWS.length} className="block min-w-0">
               <span className="display ease-out-expo block text-[2.75rem] leading-none transition-transform duration-500 group-hover:translate-x-[2vw] motion-reduce:group-hover:translate-x-0 md:text-[clamp(2.75rem,6vw,5.5rem)]">
                 {contact.place}
               </span>

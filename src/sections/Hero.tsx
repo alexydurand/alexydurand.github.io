@@ -160,13 +160,14 @@ export default function Hero() {
             <Rose grow={grow} onPrompt={onPrompt} />
           </div>
         </div>
-        {/* Above a browser bar floating over the bottom of the screen (--overlay, index.css) */}
-        <div className="absolute inset-x-0 top-0 bottom-(--overlay) overflow-hidden">
+        {/* The buttons above a browser bar floating over the bottom of the screen (--overlay, index.css); the name
+            higher too, but less: room enough between them */}
+        <div className="absolute inset-0 overflow-hidden">
           {/* The name on the left; on a tall screen under the flowers. A little above the middle for the eye, clear
               of the buttons below */}
           <div
             data-layer="title"
-            className="frame absolute inset-0 grid grid-cols-2 items-center pb-[8svh] md:pl-[calc(var(--spacing-gutter)+3vw)] [@media(max-aspect-ratio:5/4)]:grid-cols-1 [@media(max-aspect-ratio:5/4)]:grid-rows-[1fr_auto] [@media(max-aspect-ratio:5/4)]:gap-[3svh] [@media(max-aspect-ratio:5/4)]:pt-[14svh] [@media(max-aspect-ratio:5/4)]:pb-[26svh]"
+            className="frame absolute inset-x-0 top-0 bottom-[max(0px,var(--overlay)-5rem)] grid grid-cols-2 items-center pb-[8svh] md:pl-[calc(var(--spacing-gutter)+3vw)] [@media(max-aspect-ratio:5/4)]:grid-cols-1 [@media(max-aspect-ratio:5/4)]:grid-rows-[1fr_auto] [@media(max-aspect-ratio:5/4)]:gap-[3svh] [@media(max-aspect-ratio:5/4)]:pt-[14svh] [@media(max-aspect-ratio:5/4)]:pb-[26svh]"
           >
             {/* --t: size of the name */}
             <div
@@ -204,7 +205,7 @@ export default function Hero() {
           {/* The CV and contact, down on the left */}
           <div
             data-hero-actions
-            className="frame absolute inset-x-0 bottom-[max(2.5rem,7svh)] flex flex-wrap items-center gap-x-6 gap-y-3 md:px-[calc(var(--spacing-gutter)+3vw)]"
+            className="frame absolute inset-x-0 bottom-[calc(max(2.5rem,7svh)+var(--overlay))] flex flex-wrap items-center gap-x-6 gap-y-3 md:px-[calc(var(--spacing-gutter)+3vw)]"
           >
             <a
               href={person.cv}

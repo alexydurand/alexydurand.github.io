@@ -8,7 +8,8 @@ import { prefersReducedMotion } from './lib/motion';
 if (!prefersReducedMotion()) document.documentElement.classList.add('will-reveal');
 
 // Safari on iPhone (iOS 26): the bottom bar floats over the page, which runs on under it; 100svh is then about as tall
-// as 100lvh, and what sat at the bottom of the screen went under the bar. --overlay is its room (index.css)
+// as 100lvh, and what sat at the bottom of the screen went under the bar, where Safari draws nothing. --overlay is
+// its room, measured on an iPhone (index.css)
 if (matchMedia('(pointer: coarse) and (max-width: 767px)').matches) {
   const probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden';
@@ -17,7 +18,7 @@ if (matchMedia('(pointer: coarse) and (max-width: 767px)').matches) {
   probe.style.height = '100lvh';
   const large = probe.offsetHeight;
   probe.remove();
-  if (large - small < 40) document.documentElement.style.setProperty('--overlay', '9rem');
+  if (large - small < 40) document.documentElement.style.setProperty('--overlay', '12rem');
 }
 
 createRoot(document.getElementById('root')!).render(

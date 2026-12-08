@@ -175,11 +175,11 @@ export default function Intro() {
 
   return (
     // On a phone, --under is the room under the strips (more on a tall screen, the sentence sits higher), and Mes
-    // outils comes up over most of it: 4rem left, plus the bar's (lvh - svh, or --overlay where it floats over the page),
+    // outils comes up over most of it: 4rem left, plus the bar's (lvh - svh, or most of --overlay where it floats over the page),
     // as between Mes projets and Mes compétences
     <section
       aria-label={ui.intro}
-      className="pointer-events-none relative [--under:clamp(7rem,100svh_-_27.5rem,11rem)] max-md:-mb-[calc(var(--under)-4rem+100lvh-100svh+var(--overlay))]"
+      className="pointer-events-none relative [--under:clamp(7rem,100svh_-_27.5rem,11rem)] max-md:-mb-[calc(var(--under)-4rem+100lvh-100svh+max(0px,var(--overlay)-3rem))]"
     >
       {/* Laid over the hero: lets clicks through to its buttons, the band itself is hit only where its clip shows it */}
       <div ref={wrapper} className={reducedMotion ? undefined : '-mt-[100svh] h-[200svh]'}>
@@ -204,7 +204,7 @@ export default function Intro() {
           ref={band}
           data-theme="dark"
           style={reducedMotion ? undefined : { clipPath: 'inset(50%)' }}
-          className="bg-coal pointer-events-auto sticky top-0 flex min-h-lvh flex-col justify-end gap-16 overflow-hidden pt-24 pb-[calc(var(--under)+100lvh-100svh+var(--overlay))] text-white md:justify-center md:gap-24 md:pb-0"
+          className="bg-coal pointer-events-auto sticky top-0 flex min-h-lvh flex-col justify-end gap-16 overflow-hidden pt-24 pb-[calc(var(--under)+100lvh-100svh+max(0px,var(--overlay)-3rem))] text-white md:justify-center md:gap-24 md:pb-0"
         >
           <div
             ref={content}
