@@ -722,6 +722,24 @@ export function createAsciiRose(canvas: HTMLCanvasElement) {
     model.render(grid, grow, angle);
     const { cols, glyph, tone } = grid;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Black under the flowers, a cell wider than them: the signs behind (Hero.tsx) showed between their glyphs.
+    // One rectangle per run of a row, runs a few empty cells apart joined
+    ctx.beginPath();
+    for (let row = 0; row < grid.rows; row++) {
+      let start = -1;
+      let last = -9;
+      for (let col = 0; col <= cols; col++) {
+        const full = col < cols && glyph[row * cols + col] !== EMPTY;
+        if (full && col - last > 3) {
+          if (start >= 0) ctx.rect((start - 1) * gw, row * gh, (last - start + 3) * gw, gh);
+          start = col;
+        }
+        if (full) last = col;
+      }
+      if (start >= 0) ctx.rect((start - 1) * gw, row * gh, (last - start + 3) * gw, gh);
+    }
+    ctx.fillStyle = `rgb(${black.join(' ')})`;
+    ctx.fill();
     for (let c = 0; c < glyph.length; c++) {
       if (glyph[c] === EMPTY) continue;
       ctx.drawImage(

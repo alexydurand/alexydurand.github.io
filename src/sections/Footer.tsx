@@ -1,7 +1,7 @@
 import { type MouseEvent } from 'react';
 import { nav, person, ui } from '../data/content';
 import { scrollToHash } from '../lib/scroll';
-import { createAurora } from '../lib/aurora';
+import { createSigns } from '../lib/signs';
 import ShaderCanvas from '../components/ShaderCanvas';
 
 const LINK = 'py-1 underline-offset-4 transition-colors hover:text-accent hover:underline';
@@ -44,13 +44,12 @@ export default function Footer() {
 
   return (
     <footer data-theme="dark" className="bg-coal text-ink relative overflow-hidden">
-      {/* Northern lights, as on the home page, rising from behind the card; faded at the top, where the
-          contact rows end */}
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_45%)]">
-        {/* taste-skill-ignore: a mask, the sky must not stop on a hard line */}
-        <ShaderCanvas create={createAurora} />
+      {/* The signs of the home page, in waves behind the card; faded at the top, where the contact rows end */}
+      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_30%)]">
+        {/* taste-skill-ignore: a mask, the signs must not stop on a hard line */}
+        <ShaderCanvas create={createSigns} />
       </div>
-      <div className="relative pt-[clamp(160px,22vw,320px)] pb-8">
+      <div className="relative pt-[clamp(96px,12vw,192px)] pb-8">
         <div className="frame">
           <div className="bg-paper dark:bg-surface grid gap-10 rounded-2xl p-6 md:grid-cols-12 md:p-10">
             <div className="md:col-span-5">

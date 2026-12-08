@@ -1,34 +1,34 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { gsap } from '../lib/gsap';
-import { skills, stage, ui } from '../data/content';
+import { stage, ui } from '../data/content';
 import { prefersReducedMotion } from '../lib/motion';
 import useReveal from '../hooks/useReveal';
 import orangeLogo from '../assets/logos/orange.svg';
-import Keycap from '../components/Keycap';
+import MissionKeys from '../components/MissionKeys';
 import useNear from '../hooks/useNear';
 import clsx from '../lib/clsx';
-import type { Skill } from '../data/content';
 
-// Tool name → its logo, as listed in the skills cards
-const SKILL: Record<string, Skill> = Object.fromEntries(
-  skills.groups.flatMap((g) => g.items).map((s) => [s.name, s]),
-);
-
-// On hover the orange top bar runs on around the card, one side after the other, and unwinds on leaving
-const EDGES = [
-  'inset-y-0 right-0 w-1 origin-top scale-y-0 delay-[340ms] group-hover:scale-y-100 group-hover:delay-0',
-  'inset-x-0 bottom-0 h-1 origin-right scale-x-0 delay-[170ms] group-hover:scale-x-100 group-hover:delay-[170ms]',
-  'inset-y-0 left-0 w-1 origin-bottom scale-y-0 group-hover:scale-y-100 group-hover:delay-[340ms]',
-];
+// Tabs: the arrows move from mission to mission
+const MOVE: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
   const square = useRef<HTMLDivElement>(null);
-  const missions = useRef<HTMLUListElement>(null);
+  const missions = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [active, setActive] = useState(0);
   const near = useNear(missions);
   useReveal(root);
 
-  // The Orange logo grows as the section scrolls in; each mission card's top bar sweeps in
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!(e.key in MOVE)) return;
+    e.preventDefault();
+    const next = (active + MOVE[e.key] + stage.missions.length) % stage.missions.length;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+
+  // The Orange logo grows as the section scrolls in
   useEffect(() => {
     const el = root.current;
     if (!el || prefersReducedMotion()) return;
@@ -48,14 +48,6 @@ export default function Stage() {
           },
         },
       );
-      gsap.utils.toArray<HTMLElement>('[data-mission]').forEach((row) => {
-        gsap.from(row.querySelector('[data-bar]'), {
-          scaleX: 0,
-          duration: 1.2,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: row, start: 'top 85%', once: true },
-        });
-      });
     }, el);
     return () => ctx.revert();
   }, []);
@@ -120,45 +112,68 @@ export default function Stage() {
         <h3 data-reveal="0" className="text-head mt-24 font-medium tracking-tight md:mt-36">
           {ui.missions}
         </h3>
-        {/* One card per mission. The reveal animates the li (GSAP pins its `scale`); the hover zoom is on the card inside */}
-        <ul ref={missions} className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {stage.missions.map((m, i) => (
-            <li key={i} data-mission data-reveal={i} className="flex">
-              <div className="group ease-out-expo relative flex w-full flex-col bg-white/[0.05] p-6 transition-[scale] duration-300 hover:scale-[1.03] motion-reduce:hover:scale-100 md:p-8">
-                <span
-                  data-bar
+        {/* Tabs: the missions listed on the left, the one chosen on the right. Both columns as tall: the tabs share the
+            height of the panels, which all sit in the same cell of the grid (the longest sets it) */}
+        <div ref={missions} className="mt-10 grid gap-8 md:grid-cols-12 md:gap-6">
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label={ui.missions}
+            onKeyDown={onKeyDown}
+            data-reveal="0"
+            className="flex flex-col md:col-span-5"
+          >
+            {stage.missions.map((m, i) => (
+              <button
+                key={m.title}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`mission-tab-${i}`}
+                aria-selected={i === active}
+                aria-controls={`mission-panel-${i}`}
+                tabIndex={i === active ? 0 : -1}
+                onClick={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                className={clsx(
+                  'text-lead flex min-h-11 flex-1 cursor-pointer items-center border-l-2 py-3 pl-5 text-left text-balance transition-colors duration-200',
+                  i === active
+                    ? 'border-orange text-white'
+                    : 'border-white/15 text-white/60 hover:border-white/40 hover:text-white',
+                )}
+              >
+                {String(i + 1).padStart(2, '0')} · {m.tab}
+              </button>
+            ))}
+          </div>
+
+          <div data-reveal="1" className="grid md:col-span-7">
+            {stage.missions.map((m, i) => (
+              <div
+                key={m.title}
+                id={`mission-panel-${i}`}
+                role="tabpanel"
+                aria-labelledby={`mission-tab-${i}`}
+                className={clsx(
+                  'transition-[opacity,visibility] duration-300 [grid-area:1/1]',
+                  i === active ? 'visible opacity-100' : 'invisible opacity-0',
+                )}
+              >
+                <p
                   aria-hidden
-                  className="bg-orange absolute inset-x-0 top-0 h-1 origin-left"
-                />
-                {EDGES.map((edge) => (
-                  <span
-                    key={edge}
-                    aria-hidden
-                    className={clsx(
-                      'bg-orange absolute transition-[scale] duration-[170ms] ease-linear',
-                      edge,
-                    )}
-                  />
-                ))}
-                {/* Its tools as keys on a small board turned like Mes outils' keyboard, less lit; they stay still */}
-                <div aria-hidden className="perspective-[40rem]">
-                  <div
-                    style={{ '--k': '2.75rem' } as CSSProperties}
-                    className="bg-coal flex w-fit origin-bottom-left rotate-x-[34deg] -rotate-z-8 flex-wrap gap-[calc(var(--k)*0.18)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] shadow-[0_1rem_2rem_rgb(0_0_0/0.6)] [--shine:0.14] transform-3d"
-                  >
-                    {m.tools
-                      .filter((t) => SKILL[t])
-                      .map((t) => (
-                        <span key={t} className="relative size-(--k) transform-3d">
-                          <Keycap logo={SKILL[t].logo} walls={near} pressed={false} />
-                        </span>
-                      ))}
-                  </div>
-                </div>
-                <p className="text-lead mt-8 font-medium text-balance">{m.title}</p>
-                <p className="text-body mt-3 text-pretty text-white/80">{m.detail}</p>
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pt-8">
-                  <p className="text-small text-orange">{m.tools.join(' · ')}</p>
+                  className="display tabular text-orange text-[clamp(3.5rem,2rem+4vw,6rem)] leading-none"
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </p>
+                <p className="mt-3 text-[clamp(1.375rem,1.1rem+1vw,2rem)] font-medium text-balance">
+                  {m.title}
+                </p>
+                <p className="text-lead mt-2 max-w-[52ch] text-pretty text-white/70">{m.detail}</p>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                  {/* Only the panel shown has its keys: fewer 3D layers */}
+                  {i === active && <MissionKeys tools={m.tools} walls={near} />}
                   {m.url && (
                     <a
                       href={m.url}
@@ -171,9 +186,9 @@ export default function Stage() {
                   )}
                 </div>
               </div>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

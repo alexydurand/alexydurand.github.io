@@ -81,7 +81,32 @@ export default function Hero() {
       // page scrolls apart from the script, which moved them a frame late, and they trembled beside the buttons
       if (isCoarsePointer()) return;
       const scrollTrigger = { trigger: el, start: 'top top', end: 'bottom top', scrub: 0 };
-      gsap.to('[data-layer="title"]', { yPercent: 40, ease: 'none', scrollTrigger });
+      // The buttons scroll faster than the name: once it gets near them they follow it, a little below
+      // "Durand", rather than pass over it
+      const layer = el.querySelector<HTMLElement>('[data-layer="title"]')!;
+      const name = el.querySelector<HTMLElement>('#hero-title')!;
+      const actions = el.querySelector<HTMLElement>('[data-hero-actions]')!;
+      let room = 0;
+      let pushed = 0;
+      gsap.to(layer, {
+        yPercent: 40,
+        ease: 'none',
+        scrollTrigger: {
+          ...scrollTrigger,
+          onRefresh(self) {
+            const shift = 0.4 * layer.offsetHeight * self.progress;
+            room =
+              actions.getBoundingClientRect().top -
+              pushed -
+              (name.getBoundingClientRect().bottom - shift) -
+              24;
+          },
+          onUpdate(self) {
+            pushed = Math.max(0, 0.4 * layer.offsetHeight * self.progress - room);
+            actions.style.translate = `0 ${pushed}px`;
+          },
+        },
+      });
       gsap.to(rise.current, {
         y: () => -RISE * el.offsetHeight,
         ease: 'none',

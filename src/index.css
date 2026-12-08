@@ -110,6 +110,12 @@
   --color-key-tailwindcss: #06b6d4;
   --color-key-threedotjs: #55585f;
   --color-key-gsap: #0ae448;
+  /* The keys of the rows of Mes loisirs (Loisirs.tsx), each in a colour of its season behind: autumn leaves,
+     summer water, spring blossom, winter night */
+  --color-key-hobby-jeux: #eaa13c;
+  --color-key-hobby-musique: #62d6d8;
+  --color-key-hobby-f1: #f3a6cf;
+  --color-key-hobby-echecs: #a993ff;
 }
 
 /* The dark page. The fixed tokens (coal, paper, aurora, stage, night, orange, code-*) keep their colour */
@@ -349,24 +355,20 @@ html.dark .keep-light {
   }
 }
 
-/* Esports hall (Arena.tsx): the crowd's wave, spotlights, phones */
-@keyframes ola {
-  40% {
-    transform: translateY(-10px);
-  }
+/* Esports tickets (Arena.tsx): a half-round notch at each end of the tear line, cut in both halves so the
+   stub can come off on its own */
+.ticket-main,
+.ticket-stub {
+  --notch:
+    radial-gradient(circle at var(--x) 0, transparent 0.5rem, black calc(0.5rem + 0.5px)) top / 100%
+      51% no-repeat,
+    radial-gradient(circle at var(--x) 100%, transparent 0.5rem, black calc(0.5rem + 0.5px))
+      bottom / 100% 51% no-repeat;
+  mask: var(--notch);
 }
-
-@keyframes beam {
-  from {
-    transform: rotate(-16deg);
-  }
-  to {
-    transform: rotate(16deg);
-  }
+.ticket-main {
+  --x: 100%;
 }
-
-@keyframes twinkle {
-  from {
-    opacity: 0.15;
-  }
+.ticket-stub {
+  --x: 0;
 }

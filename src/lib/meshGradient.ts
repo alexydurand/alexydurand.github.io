@@ -2,11 +2,17 @@
 // ported to plain WebGL: the home page must not load a shader library for one small ghost.
 import { createShader } from './shader';
 
+const rgb = (hex: number) =>
+  [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((c) => (c / 255).toFixed(3)).join(', ');
+// The demo's colours, its two darkest lifted: on the black square they would swallow the outline and the eyes
+const COLORS = [0xffb3d9, 0x87ceeb, 0x4a90e2, 0x5b7a9d, 0x5f55a0];
+
+// The colours are written into the shader: a uniform set before the program is linked (it compiles aside,
+// shader.ts) was lost, and the ghost came out black
 const FRAGMENT = `
 precision highp float;
 uniform vec2 resolution;
 uniform float time;
-uniform vec3 colors[5];
 
 const float DISTORTION = 0.8;
 const float SWIRL = 0.1;
@@ -19,6 +25,8 @@ vec2 orbit(float i, float t) {
 }
 
 void main() {
+  vec3 colors[5];
+${COLORS.map((c, i) => `  colors[${i}] = vec3(${rgb(c)});`).join('\n')}
   vec2 uv = gl_FragCoord.xy / resolution;
   float t = 0.5 * time;
 
@@ -43,17 +51,5 @@ void main() {
   gl_FragColor = vec4(color / total, 1.0);
 }`;
 
-const rgb = (hex: number) => [
-  ((hex >> 16) & 255) / 255,
-  ((hex >> 8) & 255) / 255,
-  (hex & 255) / 255,
-];
-// The demo's colours, its two darkest lifted: on the black square they would swallow the outline and the eyes
-const COLORS = [0xffb3d9, 0x87ceeb, 0x4a90e2, 0x5b7a9d, 0x5f55a0].flatMap(rgb);
-
 /** Renders at the canvas's width and height attributes. Returns null without WebGL. */
-export function createMeshGradient(canvas: HTMLCanvasElement) {
-  const shader = createShader(canvas, FRAGMENT);
-  shader?.gl.uniform3fv(shader.gl.getUniformLocation(shader.program, 'colors'), COLORS);
-  return shader;
-}
+export const createMeshGradient = (canvas: HTMLCanvasElement) => createShader(canvas, FRAGMENT);

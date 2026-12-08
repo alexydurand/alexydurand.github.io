@@ -5,6 +5,7 @@ import useNear from '../hooks/useNear';
 import clsx from '../lib/clsx';
 import { easeInOut, range } from '../lib/motion';
 import { ui } from '../data/content';
+import useScenery from '../hooks/useScenery';
 import hongKong from '../assets/cities/hong-kong.webp';
 import lisbonne from '../assets/cities/lisbonne.webp';
 import montreal from '../assets/cities/montreal.webp';
@@ -141,6 +142,7 @@ export default function Voyages() {
   const mobile = useMediaQuery('(max-width: 767px)');
   // The plane and the dotted route never stop by themselves, even far off screen: only near the collage
   const near = useNear(stage);
+  const scenery = useScenery();
 
   useEffect(() => {
     if (near) plane.current?.unpauseAnimations();
@@ -156,36 +158,43 @@ export default function Voyages() {
     return () => ro.disconnect();
   }, []);
 
-  const onProgress = useCallback((p: number) => {
-    const st = stage.current;
-    const col = collage.current;
-    const target = slots.current[HK];
-    if (!st || !col || !target) return;
-    const e = easeInOut(range(p, ZOOM[0], ZOOM[1]));
-    const fade = range(p, ZOOM[1], 1);
-    st.style.opacity = String(1 - fade);
-    for (const el of [route.current, plane.current])
-      if (el) el.style.opacity = String(1 - range(e, 0, 0.35));
-    const W = st.clientWidth;
-    const H = st.clientHeight;
-    const centre = (el: HTMLDivElement) => [
-      el.offsetLeft + el.offsetWidth / 2 - W / 2,
-      el.offsetTop + el.offsetHeight / 2 - H / 2,
-    ];
-    const [cx, cy] = centre(target);
-    // Zoom so Hong Kong covers the screen, its centre moving to the screen centre; keep pushing in a
-    // little while it fades, as the flight starts to move
-    const s = Math.max(W / target.offsetWidth, H / target.offsetHeight) * 1.002;
-    const S = Math.pow(s, e) * (1 + fade * 0.05);
-    col.style.transform = `translate3d(${cx * (1 - e) - cx * S}px, ${cy * (1 - e) - cy * S}px, 0) scale(${S})`;
-    // The other pictures fly away from it, each at its own speed
-    slots.current.forEach((el, i) => {
-      if (!el || i === HK) return;
-      const [x, y] = centre(el);
-      const k = SLOTS[i].depth * e;
-      el.style.transform = `translate3d(${(x - cx) * k}px, ${(y - cy) * k}px, 0)`;
-    });
-  }, []);
+  const onProgress = useCallback(
+    (p: number) => {
+      const st = stage.current;
+      const col = collage.current;
+      const target = slots.current[HK];
+      if (!st || !col || !target) return;
+      const e = easeInOut(range(p, ZOOM[0], ZOOM[1]));
+      const fade = range(p, ZOOM[1], 1);
+      st.style.opacity = String(1 - fade);
+      // The waterfall behind the collage: Hong Kong covers the screen by then, it can go at once and
+      // leave the picture to fade alone over the flight
+      // Dimmed under the pinned collage first, so the pictures stand out
+      scenery?.fade(fade > 0 ? 0 : 1 - 0.45 * range(p, 0, 0.08));
+      for (const el of [route.current, plane.current])
+        if (el) el.style.opacity = String(1 - range(e, 0, 0.35));
+      const W = st.clientWidth;
+      const H = st.clientHeight;
+      const centre = (el: HTMLDivElement) => [
+        el.offsetLeft + el.offsetWidth / 2 - W / 2,
+        el.offsetTop + el.offsetHeight / 2 - H / 2,
+      ];
+      const [cx, cy] = centre(target);
+      // Zoom so Hong Kong covers the screen, its centre moving to the screen centre; keep pushing in a
+      // little while it fades, as the flight starts to move
+      const s = Math.max(W / target.offsetWidth, H / target.offsetHeight) * 1.002;
+      const S = Math.pow(s, e) * (1 + fade * 0.05);
+      col.style.transform = `translate3d(${cx * (1 - e) - cx * S}px, ${cy * (1 - e) - cy * S}px, 0) scale(${S})`;
+      // The other pictures fly away from it, each at its own speed
+      slots.current.forEach((el, i) => {
+        if (!el || i === HK) return;
+        const [x, y] = centre(el);
+        const k = SLOTS[i].depth * e;
+        el.style.transform = `translate3d(${(x - cx) * k}px, ${(y - cy) * k}px, 0)`;
+      });
+    },
+    [scenery],
+  );
   useScrollProgress(wrapper, onProgress, !reducedMotion);
 
   return (
@@ -196,7 +205,8 @@ export default function Voyages() {
           ref={stage}
           data-theme="dark"
           className={clsx(
-            'bg-bg sticky top-0 h-svh overflow-hidden',
+            // Transparent: the waterfall of Loisirs (Scenery) goes on behind the collage
+            'sticky top-0 h-svh overflow-hidden',
             !near && '[&_*]:[animation-play-state:paused]',
           )}
         >
@@ -242,10 +252,10 @@ export default function Voyages() {
                     height={800}
                     loading="lazy"
                     decoding="async"
-                    className="bg-surface-2 size-full rounded-md object-cover"
+                    className="bg-surface-2 ring-ink/80 shadow-coal/80 size-full rounded-md object-cover shadow-2xl ring-2"
                     style={s.focus ? { objectPosition: s.focus } : undefined}
                   />
-                  <p className="text-small md:text-body absolute top-full left-0 mt-1.5">
+                  <p className="text-small md:text-body absolute top-full left-0 mt-2 font-medium">
                     {ui.cities[s.id][0]}
                   </p>
                 </div>

@@ -6,6 +6,7 @@ import Projects from './sections/Projects';
 import Bilan from './sections/Bilan';
 import Stage from './sections/Stage';
 import Loisirs from './sections/Loisirs';
+import Scenery from './components/Scenery';
 import Voyages from './sections/Voyages';
 import BackToTop from './components/BackToTop';
 import Skills from './sections/Skills';
@@ -32,8 +33,10 @@ export default function App() {
         <Projects />
         <Bilan />
         <Stage />
-        <Loisirs />
-        <Voyages />
+        <Scenery>
+          <Loisirs />
+          <Voyages />
+        </Scenery>
         <HongKong />
         <Contact />
       </main>

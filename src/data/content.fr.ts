@@ -527,7 +527,8 @@ export const bilan = {
 
 /* ---------- Stage ---------- */
 
-export type Mission = { title: string; detail: string; tools: string[]; url?: string };
+// tab: its short name, in the list of missions
+export type Mission = { title: string; tab: string; detail: string; tools: string[]; url?: string };
 
 export const stage = {
   heading: ['Mon stage', 'chez', 'Orange'],
@@ -539,16 +540,19 @@ export const stage = {
   missions: [
     {
       title: 'Deux applications Power Apps',
+      tab: 'Applications Power Apps',
       detail: 'Connectées à SharePoint, avec des flux automatisés grâce à Power Automate.',
       tools: ['Power Apps', 'SharePoint', 'Power Automate'],
     },
     {
       title: 'Un rapport Power BI',
+      tab: 'Rapport Power BI',
       detail: 'Un rapport complet pour analyser et visualiser l’inventaire du parc de serveurs.',
       tools: ['Power BI'],
     },
     {
       title: 'Un site de sensibilisation cyber',
+      tab: 'Site cyber',
       detail:
         'Développé en HTML, CSS et JavaScript pour être diffusé sur les canaux internes d’Orange.',
       tools: ['HTML', 'CSS', 'JavaScript'],
@@ -556,6 +560,7 @@ export const stage = {
     },
     {
       title: 'Un site portfolio full-stack',
+      tab: 'Portfolio full-stack',
       detail: 'Front en React, back en Node.js et Express, avec une API REST.',
       tools: ['React', 'Node.js', 'Express', 'API REST'],
     },
@@ -570,9 +575,11 @@ export const stage = {
 export type Hobby = {
   id: 'jeux' | 'musique' | 'f1' | 'echecs' | 'voyages';
   title: string;
-  // Neither text nor records: the row does not open (Voyages, whose pictures follow right below)
+  // Neither text nor records: the row does not open (Voyages, whose pictures follow right below). A \n in the text
+  // starts a new line
   text?: string;
-  games?: { name: string; logo: string }[];
+  // event: its big event, on the game's ticket
+  games?: { name: string; event: string; logo: string }[];
   // cover = file name in src/assets/music
   records?: { album: string; artist: string; cover: string }[];
   // Logo shown with the text (src/assets/logos)
@@ -589,10 +596,10 @@ export const loisirs: { heading: string; hobbies: Hobby[] } = {
       title: 'Esports',
       text: 'Je regarde principalement les grands événements de quatre jeux, pour le niveau des meilleures équipes et l’ambiance des salles pleines.',
       games: [
-        { name: 'League of Legends', logo: 'lol' },
-        { name: 'Counter-Strike 2', logo: 'cs2' },
-        { name: 'Valorant', logo: 'valorant' },
-        { name: 'Rocket League', logo: 'rocketleague' },
+        { name: 'League of Legends', event: 'Worlds', logo: 'lol' },
+        { name: 'Counter-Strike 2', event: 'Major', logo: 'cs2' },
+        { name: 'Valorant', event: 'Champions', logo: 'valorant' },
+        { name: 'Rocket League', event: 'RLCS', logo: 'rocketleague' },
       ],
     },
     {
@@ -614,7 +621,7 @@ export const loisirs: { heading: string; hobbies: Hobby[] } = {
     {
       id: 'echecs',
       title: 'Échecs',
-      text: 'Anticiper, calculer, choisir le bon coup. Ici, la « partie de l’Opéra » de Paul Morphy (1858).',
+      text: 'Anticiper, calculer, choisir le bon coup.\nIci, la « partie de l’Opéra » de Paul Morphy (1858).',
     },
     { id: 'voyages', title: 'Voyages' },
   ] satisfies Hobby[],

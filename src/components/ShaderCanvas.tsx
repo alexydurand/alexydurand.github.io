@@ -2,17 +2,21 @@ import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger } from '../lib/gsap';
 import { isCoarsePointer, prefersReducedMotion } from '../lib/motion';
 import type { createShader } from '../lib/shader';
+import clsx from '../lib/clsx';
 
 // Drawn at CSS pixels (not the screen's), at most this many: the shader is costly on a large screen
 const MAX_PIXELS = 1_000_000;
 // The moment it starts from, and stays at without motion
 const STILL = 40;
 
-/** A moving background filling its parent (lib/aurora.ts, lib/signs.ts), drawn only while on screen. */
+/** A moving background filling its parent (lib/signs.ts, lib/waterfall.ts), drawn only while on screen. */
 export default function ShaderCanvas({
   create,
+  pixel,
 }: {
   create: (canvas: HTMLCanvasElement) => ReturnType<typeof createShader>;
+  /** CSS pixels per drawn pixel, enlarged without smoothing: pixel art */
+  pixel?: number;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -32,12 +36,20 @@ export default function ShaderCanvas({
     };
 
     const resize = new ResizeObserver(() => {
-      const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (el.clientWidth * el.clientHeight || 1)));
+      const scale = pixel
+        ? 1 / pixel
+        : Math.min(1, Math.sqrt(MAX_PIXELS / (el.clientWidth * el.clientHeight || 1)));
       el.width = Math.round(el.clientWidth * scale);
       el.height = Math.round(el.clientHeight * scale);
       // Resizing clears the canvas; when moving, the next frame repaints it
-      if (still) shader.draw(STILL);
+      if (still) paint();
     });
+    // Still: drawn once, as soon as the shader has compiled
+    let frame = 0;
+    const paint = () => {
+      cancelAnimationFrame(frame);
+      if (!shader.draw(STILL)) frame = requestAnimationFrame(paint);
+    };
     const seen = new IntersectionObserver(([entry]) => {
       if (still) return;
       if (entry.isIntersecting) gsap.ticker.add(tick);
@@ -49,9 +61,16 @@ export default function ShaderCanvas({
       resize.disconnect();
       seen.disconnect();
       gsap.ticker.remove(tick);
+      cancelAnimationFrame(frame);
       shader.dispose();
     };
-  }, [create]);
+  }, [create, pixel]);
 
-  return <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />;
+  return (
+    <canvas
+      ref={canvas}
+      aria-hidden
+      className={clsx('absolute inset-0 size-full', !!pixel && '[image-rendering:pixelated]')}
+    />
+  );
 }
