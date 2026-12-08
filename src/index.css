@@ -66,6 +66,12 @@
   }
 }
 
+/* Room of a browser bar floating over the bottom of the page, on a phone where nothing else keeps clear of it (set by
+   main.tsx): the home page's name and buttons, the Intro's strips and Voyages' collage stay above it */
+:root {
+  --overlay: 0px;
+}
+
 /* The ASCII roses of the home page (lib/asciiRose.ts): the pink one, the red one, their heart; the stem in aurora.
    Static: read only by the canvas */
 @theme static {

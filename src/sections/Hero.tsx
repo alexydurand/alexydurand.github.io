@@ -160,7 +160,8 @@ export default function Hero() {
             <Rose grow={grow} onPrompt={onPrompt} />
           </div>
         </div>
-        <div className="absolute inset-0 overflow-hidden">
+        {/* Above a browser bar floating over the bottom of the screen (--overlay, index.css) */}
+        <div className="absolute inset-x-0 top-0 bottom-(--overlay) overflow-hidden">
           {/* The name on the left; on a tall screen under the flowers. A little above the middle for the eye, clear
               of the buttons below */}
           <div

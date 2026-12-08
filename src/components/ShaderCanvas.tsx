@@ -25,12 +25,13 @@ export default function ShaderCanvas({
     const shader = el && create(el);
     if (!el || !shader) return;
     const still = prefersReducedMotion();
-    const touch = isCoarsePointer();
+    // On a phone the full-size backgrounds hold while the page scrolls, like the roses; a pixel-art one (Loisirs)
+    // draws a few times fewer pixels and goes on, as on a computer: it stopped at every scroll and tap
+    const hold = isCoarsePointer() && !pixel;
     let clock = STILL;
-    // Every other frame: it moves too slowly for 60 images a second to show. On a phone it holds while the page
-    // scrolls, like the roses
+    // Every other frame: it moves too slowly for 60 images a second to show
     const tick = (_: number, delta: number, frame: number) => {
-      if (touch && ScrollTrigger.isScrolling()) return;
+      if (hold && ScrollTrigger.isScrolling()) return;
       clock += delta / 1000;
       if (frame % 2 === 0) shader.draw(clock);
     };

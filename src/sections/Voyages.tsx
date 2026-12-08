@@ -13,7 +13,7 @@ import paris from '../assets/cities/paris.webp';
 import torontoNuit from '../assets/cities/toronto-nuit.webp';
 import shenzhen from '../assets/cities/shenzhen.webp';
 
-// [width in vw, height in svh, centre x in vw, centre y in svh], from the screen centre
+// [width in vw, height in svh, centre x in vw, centre y in svh], from the screen centre (svh above a floating bar, --vh)
 type Box = [number, number, number, number];
 
 type Slot = {
@@ -32,14 +32,14 @@ const SLOTS: Slot[] = [
     id: 'hk',
     src: hongKong,
     desktop: [26, 24, 0, 1],
-    mobile: [58, 26, 16, -1],
+    mobile: [57, 26, 16.5, -1],
     depth: 0,
   },
   {
     id: 'lisbonne',
     src: lisbonne,
     desktop: [30, 20, 0, -29],
-    mobile: [58, 17, -16, -29.5],
+    mobile: [56, 17, -17, -30.5],
     depth: 0.4,
   },
   {
@@ -47,14 +47,14 @@ const SLOTS: Slot[] = [
     src: paris,
     focus: '50% 40%',
     desktop: [17, 44, -28, -4],
-    mobile: [28, 26, -31, -1],
+    mobile: [27, 26, -31.5, -1],
     depth: 0.5,
   },
   {
     id: 'montreal',
     src: montreal,
     desktop: [24, 22, 29, -21],
-    mobile: [30, 17, 30, -29.5],
+    mobile: [30, 17, 30, -30.5],
     depth: 0.45,
   },
   {
@@ -62,14 +62,14 @@ const SLOTS: Slot[] = [
     src: torontoNuit,
     focus: '50% 50%',
     desktop: [26, 18, 30, 9],
-    mobile: [44, 18, 23, 28],
+    mobile: [43, 18, 23.5, 29],
     depth: 0.55,
   },
   {
     id: 'shenzhen',
     src: shenzhen,
     desktop: [24, 20, -2, 29.5],
-    mobile: [44, 18, -23, 28],
+    mobile: [43, 18, -23.5, 29],
     depth: 0.6,
   },
 ];
@@ -205,8 +205,10 @@ export default function Voyages() {
           ref={stage}
           data-theme="dark"
           className={clsx(
-            // Transparent: the waterfall of Loisirs (Scenery) goes on behind the collage
-            'sticky top-0 h-svh overflow-hidden',
+            // Transparent: the waterfall of Loisirs (Scenery) goes on behind the collage. Above a browser bar
+            // floating over the bottom of the screen (--overlay, index.css): Safari draws nothing sticky under it.
+            // --vh: a hundredth of that height, the unit of the boxes
+            'sticky top-0 h-[calc(100svh-var(--overlay))] overflow-hidden [--vh:calc((100svh-var(--overlay))/100)]',
             !near && '[&_*]:[animation-play-state:paused]',
           )}
         >
@@ -240,9 +242,9 @@ export default function Voyages() {
                   className="absolute"
                   style={{
                     width: `${w}vw`,
-                    height: `${h}svh`,
+                    height: `calc(${h} * var(--vh))`,
                     left: `${50 + x - w / 2}vw`,
-                    top: `calc(50% + ${y - h / 2}svh)`,
+                    top: `calc(50% + ${y - h / 2} * var(--vh))`,
                   }}
                 >
                   <img
