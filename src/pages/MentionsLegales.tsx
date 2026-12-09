@@ -23,7 +23,7 @@ export default function MentionsLegales() {
     <>
       <a
         href="#contenu"
-        className="fixed top-3 left-3 z-[100] -translate-y-24 bg-ink px-4 py-3 text-bg focus-visible:translate-y-0"
+        className="bg-ink text-bg fixed top-3 left-3 z-[100] -translate-y-24 px-4 py-3 focus-visible:translate-y-0"
       >
         Aller au contenu
       </a>
@@ -36,14 +36,15 @@ export default function MentionsLegales() {
         </a>
       </header>
 
-      <main id="contenu" className="frame pt-16 pb-section md:pt-24">
+      <main id="contenu" className="frame pb-section pt-16 md:pt-24">
         <h1 className="display title-xl">{legal.title}</h1>
-        <p className="mt-6 text-muted">{legal.updated}</p>
+        <p className="text-muted mt-6">{legal.updated}</p>
 
         <div className="mt-12 md:mt-20">
           <Block title="Éditeur">
             <p>
-              {person.firstName} {person.lastName}, étudiant. Site personnel, sans activité commerciale.
+              {person.firstName} {person.lastName}, étudiant. Site personnel, sans activité
+              commerciale.
             </p>
             <p>Contact&nbsp;: {mail}</p>
             <p>
@@ -101,7 +102,7 @@ export default function MentionsLegales() {
       </main>
 
       <footer className="bg-coal text-white">
-        <div className="frame flex flex-col gap-3 py-10 text-small sm:flex-row sm:justify-between">
+        <div className="frame text-small flex flex-col gap-3 py-10 sm:flex-row sm:justify-between">
           <p>
             © 2026 {person.firstName} {person.lastName}
           </p>

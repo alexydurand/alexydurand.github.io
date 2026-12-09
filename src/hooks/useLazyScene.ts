@@ -45,7 +45,8 @@ export default function useLazyScene<T extends SceneHandle>(
         load().then((factory) => {
           // Building a scene is one long task: run it when the browser is idle (the visitor
           // reading, not scrolling), well before the section shows up
-          const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+          const idle =
+            window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
           idle(
             () => {
               if (cancelled) return;

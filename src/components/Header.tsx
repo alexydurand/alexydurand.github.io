@@ -203,11 +203,7 @@ export default function Header() {
               ))}
               {/* The CV, one more word of the bar */}
               <li>
-                <a
-                  href={person.cv}
-                  download
-                  className="group text-body relative block px-3 py-3"
-                >
+                <a href={person.cv} download className="group text-body relative block px-3 py-3">
                   <span data-word>CV</span>
                   <span
                     aria-hidden

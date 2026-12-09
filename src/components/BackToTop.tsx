@@ -26,7 +26,7 @@ export default function BackToTop() {
       tabIndex={visible ? 0 : -1}
       style={{ '--key': 'var(--color-ink)' } as CSSProperties}
       className={clsx(
-        'group ease-out-expo pointer-events-none fixed right-[var(--spacing-gutter)] bottom-[var(--spacing-gutter)] z-40 size-(--k) [transform:perspective(40rem)_rotateX(28deg)] cursor-pointer transition-[opacity,translate,visibility] duration-300 transform-3d [--k:3rem] md:[--k:3.75rem]', // taste-skill-ignore: floating button
+        'group ease-out-expo pointer-events-none fixed right-[var(--spacing-gutter)] bottom-[var(--spacing-gutter)] z-40 size-(--k) [transform:perspective(40rem)_rotateX(28deg)] cursor-pointer transition-[opacity,translate,visibility] duration-300 [--k:3rem] transform-3d md:[--k:3.75rem]', // taste-skill-ignore: floating button
         // Hidden, its key must not catch clicks either: invisible, not just transparent
         visible ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-4 opacity-0',
       )}
