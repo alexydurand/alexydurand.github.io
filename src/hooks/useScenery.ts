@@ -1,14 +1,9 @@
 import { createContext, useContext } from 'react';
 
-/** Reaches the waterfall behind Loisirs and Voyages (components/Scenery.tsx). */
-export type Scenery = {
-  /** Turns it to this season (SEASON in lib/waterfall.ts). */
-  season: (season: number) => void;
-  /** Sets its opacity: Voyages fades it out with the collage, onto the Hong Kong flight. */
-  fade: (opacity: number) => void;
-};
+export type Season = 'winter' | 'autumn' | 'summer' | 'spring' | 'night';
 
-export const SceneryContext = createContext<Scenery | null>(null);
+/** Turns the waterfall behind Loisirs and what follows (components/Scenery.tsx) to a season; null: the hour's own. */
+export const SceneryContext = createContext<((season: Season | null) => void) | null>(null);
 
 export default function useScenery() {
   return useContext(SceneryContext);

@@ -10,7 +10,6 @@ import Scenery from './components/Scenery';
 import Voyages from './sections/Voyages';
 import BackToTop from './components/BackToTop';
 import Skills from './sections/Skills';
-import HongKong from './sections/HongKong';
 import Contact from './sections/Contact';
 import Footer from './sections/Footer';
 import { ui } from './data/content';
@@ -36,11 +35,10 @@ export default function App() {
         <Scenery>
           <Loisirs />
           <Voyages />
+          <Contact />
+          <Footer />
         </Scenery>
-        <HongKong />
-        <Contact />
       </main>
-      <Footer />
       <BackToTop />
     </>
   );

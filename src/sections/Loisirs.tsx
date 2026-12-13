@@ -9,8 +9,7 @@ import Keycap from '../components/Keycap';
 import useNear from '../hooks/useNear';
 import useMediaQuery from '../hooks/useMediaQuery';
 import clsx from '../lib/clsx';
-import useScenery from '../hooks/useScenery';
-import { SEASON } from '../lib/waterfall';
+import useScenery, { type Season } from '../hooks/useScenery';
 
 const LOGOS = import.meta.glob<string>('../assets/logos/*.svg', { eager: true, import: 'default' });
 const COVERS = import.meta.glob<string>('../assets/music/*.jpg', {
@@ -18,21 +17,21 @@ const COVERS = import.meta.glob<string>('../assets/music/*.jpg', {
   import: 'default',
 });
 
-// The waterfall's season: winter while every row is closed, else that of the last one opened
-const SEASONS: Record<string, number> = {
-  jeux: SEASON.autumn,
-  musique: SEASON.summer,
-  f1: SEASON.spring,
-  echecs: SEASON.night,
+// The waterfall's season: the hour's while every row is closed, else that of the last one opened
+const SEASONS: Record<string, Season> = {
+  jeux: 'autumn',
+  musique: 'summer',
+  f1: 'spring',
+  echecs: 'night',
 };
 
 export default function Loisirs() {
   const root = useRef<HTMLElement>(null);
   // The open rows, in the order they were opened
   const [open, setOpen] = useState<string[]>([]);
-  const season = SEASONS[open.at(-1) ?? ''] ?? SEASON.winter;
-  const scenery = useScenery();
-  useEffect(() => scenery?.season(season), [scenery, season]);
+  const season = SEASONS[open.at(-1) ?? ''] ?? null;
+  const setSeason = useScenery();
+  useEffect(() => setSeason?.(season), [setSeason, season]);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   useReveal(root);
   // The keys' walls only near the screen: out of sight they still cost. An open row stops playing there too
@@ -45,14 +44,14 @@ export default function Loisirs() {
       tabIndex={-1}
       aria-labelledby="loisirs-title"
       className={clsx(
-        // Positioned, over the waterfall (Scenery); room above the title for Stage's black to break up
+        // Room above the title for the top of the waterfall (Scenery)
         'relative pt-[30svh] outline-none',
         // The records spin in CSS
         !near && '[&_*]:[animation-play-state:paused]',
       )}
     >
       <div className="frame">
-        <h2 id="loisirs-title" data-reveal="0" className="display title-xl">
+        <h2 id="loisirs-title" className="display title-xl">
           {loisirs.heading}
         </h2>
       </div>

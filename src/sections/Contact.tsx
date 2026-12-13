@@ -3,7 +3,6 @@ import { contact, person, ui } from '../data/content';
 import Keycap from '../components/Keycap';
 import useNear from '../hooks/useNear';
 import useReveal from '../hooks/useReveal';
-import clsx from '../lib/clsx';
 
 // The address is the title row's link (Écrivez-moi): no row of its own
 const ROWS = [
@@ -38,10 +37,10 @@ export default function Contact() {
       ref={root}
       tabIndex={-1}
       aria-labelledby="contact-title"
-      className="bg-bg outline-none"
+      className="outline-none"
     >
-      {/* A row like the ones below: hovering it shifts the words, presses the key and turns its arrow right */}
-      <h2 id="contact-title" data-theme="dark" className="bg-coal text-white">
+      {/* The waterfall (Scenery) goes on behind. A row like the ones below: hovering it shifts the words, presses the key and turns its arrow right */}
+      <h2 id="contact-title" data-theme="dark" className="text-white">
         <a
           href={`mailto:${person.email}`}
           className="group frame flex min-h-[150px] items-end justify-between gap-6 pt-10 pb-5 max-md:min-h-[96px]"
@@ -70,7 +69,7 @@ export default function Contact() {
 
       <ul>
         {ROWS.map((row, i) => (
-          <li key={row.href} className={clsx(i % 2 ? 'bg-bg' : 'bg-surface')}>
+          <li key={row.href}>
             <a
               href={row.href}
               target="_blank"
@@ -90,8 +89,7 @@ export default function Contact() {
             </a>
           </li>
         ))}
-        {/* Grey like LinkedIn: after GitHub's black row the colours keep alternating */}
-        <li className="bg-surface">
+        <li>
           <a
             href="https://www.openstreetmap.org/search?query=Blagnac"
             target="_blank"

@@ -16,8 +16,8 @@ export default function useSmoothScroll() {
       lastScroll = performance.now();
     };
     // On phones never mid-scroll: a refresh puts the scroll position back, which stops a fling dead.
-    // With a mouse or trackpad, right away: waiting for a pause left Hong Kong and Contact measured
-    // before a row had opened or closed above them, so they played late, then jumped
+    // With a mouse or trackpad, right away: waiting for a pause left Contact measured
+    // before a row had opened or closed above it, so it played late, then jumped
     const refresh = () => {
       if (isCoarsePointer() && performance.now() - lastScroll < 250)
         timer = window.setTimeout(refresh, 250);
@@ -40,8 +40,8 @@ export default function useSmoothScroll() {
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    // syncTouch: on a phone too the page moves in step with the script; scrolled by Safari apart from it, the ghost
-    // (Intro), placed by the script a frame late, trembled beside the name
+    // syncTouch: on a phone too the page moves in step with the script; scrolled by Safari apart from it, what the script
+    // draws from the scroll (the strokes over the home page) came a frame late
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, syncTouch: true });
     setLenis(lenis);
     lenis.on('scroll', ScrollTrigger.update);

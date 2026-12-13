@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Le paysage modélisé dans Blender (scene.py), ses couleurs (grade.py), puis ses coups de pinceau (bake.ts).
+# ./render.sh soir nuit : refait les images de src/assets/painting (paysage et portrait), ~45 s par version
+#
+# À part, à la main, dans un dossier de travail (bake.mjs = bake.ts compilé) :
+# - cascade.py -- <saison> 1920 1080 48 : la cascade (winter, autumn, summer, spring, night), puis raw.py et bake.mjs
+# - scene.py -- <heure> 1920 800 48 <pre|ferme|champs|tournesols>, puis grade.py <heure>-<vue>, raw.py, bake.mjs :
+#   les bandeaux, peints ensuite par le navigateur (capture.js) -> bande-<vue>-<heure>.webp
+set -e
+here=${0:a:h}; img=$here/../src/assets/painting; work=$(mktemp -d)
+cp $here/*.py $work; $here/../node_modules/.bin/rolldown $here/bake.ts -p node -f esm -o $work/bake.mjs >/dev/null
+cd $work
+blend() { blender -b --factory-startup -P $1 -- ${@:2} 2>&1 | { grep -E "Error|line [0-9]" || true; }; }
+for shot in $@; do
+  for size in "1920 1080 480" "900 1800 300"; do
+    set -- ${=size}; name=$shot; (( $2 > $1 )) && name=$shot-p
+    blend scene.py $shot $1 $2 48; blend grade.py $name; blend raw.py $name
+    node bake.mjs $name.rgb $name-mask.rgb $1 $2 $img/$name.bin
+    cwebp -quiet -q 75 -resize $3 0 $name.png -o $img/$name.webp
+    cwebp -quiet -q 70 -resize $(($3 * 2)) 0 $name-mask.png -o $img/$name-mask.webp
+  done
+done
+rm -r $work

@@ -1,8 +1,6 @@
 import { type MouseEvent } from 'react';
 import { nav, person, ui } from '../data/content';
 import { scrollToHash } from '../lib/scroll';
-import { createSigns } from '../lib/signs';
-import ShaderCanvas from '../components/ShaderCanvas';
 
 const LINK = 'py-1 underline-offset-4 transition-colors hover:text-accent hover:underline';
 
@@ -43,12 +41,8 @@ export default function Footer() {
   ];
 
   return (
-    <footer data-theme="dark" className="bg-coal text-ink relative overflow-hidden">
-      {/* The signs of the home page, in waves behind the card; faded at the top, where the contact rows end */}
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_30%)]">
-        {/* taste-skill-ignore: a mask, the signs must not stop on a hard line */}
-        <ShaderCanvas create={createSigns} />
-      </div>
+    // In <main>, with the waterfall it stands on (Scenery): it would lose its role there
+    <footer role="contentinfo" data-theme="dark" className="text-ink">
       <div className="relative pt-[clamp(96px,12vw,192px)] pb-8">
         <div className="frame">
           <div className="bg-paper dark:bg-surface grid gap-10 rounded-2xl p-6 md:grid-cols-12 md:p-10">

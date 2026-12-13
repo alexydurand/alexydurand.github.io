@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { gsap } from '../lib/gsap';
 import { stage, ui } from '../data/content';
+import { NIGHT } from '../lib/hour';
 import { prefersReducedMotion } from '../lib/motion';
 import useReveal from '../hooks/useReveal';
 import orangeLogo from '../assets/logos/orange.svg';
+import Band from '../components/Band';
 import MissionKeys from '../components/MissionKeys';
 import useNear from '../hooks/useNear';
 import clsx from '../lib/clsx';
@@ -59,15 +61,15 @@ export default function Stage() {
       tabIndex={-1}
       aria-labelledby="stage-title"
       data-theme="dark"
-      className="bg-stage relative pt-12 pb-12 text-white outline-none md:pb-16"
+      className="bg-stage relative pb-12 text-white outline-none md:pb-16"
     >
-      <div className="frame">
-        <h2 id="stage-title" className="display title-xl">
-          <span data-reveal="0" className="block">
-            {stage.heading[0]}
-          </span>
-          <span data-reveal="1" className="block md:pl-[3vw]">
-            {stage.heading[1]} <span className="text-orange">{stage.heading[2]}</span>
+      <Band view="tournesols" />
+      <div className="frame relative">
+        <h2 id="stage-title" className="display band-title">
+          {/* The orange word is lost in the evening's sunset */}
+          <span>
+            {stage.heading[0]}{' '}
+            <span className={clsx(NIGHT && 'text-orange')}>{stage.heading[1]}</span>
           </span>
         </h2>
 

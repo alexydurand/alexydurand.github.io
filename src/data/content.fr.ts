@@ -34,25 +34,6 @@ export type Skill = { name: string; logo: string };
 
 export const skills = {
   heading: 'Mes outils',
-  // The moving strips: data first, then the rest
-  stripData: ['SQL', 'Oracle', 'Power BI', 'SharePoint', 'Neo4j'],
-  stripDev: [
-    'Java',
-    'Python',
-    'Godot',
-    'Power Apps',
-    'Power Automate',
-    'Git',
-    'PHP',
-    'JavaScript',
-    'TypeScript',
-    'React',
-    'Vue',
-    'Node.js',
-    'Express',
-    'HTML',
-    'CSS',
-  ],
   groups: [
     {
       title: 'Données',
@@ -387,7 +368,7 @@ export const projects: Project[] = [
       },
       {
         skill: 'Optimiser',
-        how: 'Le vol sur Hong Kong et la scène 3D ne se chargent qu’à l’approche et ne se dessinent qu’à l’écran, pour ménager les téléphones.',
+        how: 'La cascade peinte derrière mes loisirs ne se charge qu’à l’approche et ne se dessine qu’à l’écran, pour ménager les téléphones.',
       },
       {
         skill: 'Administrer',
@@ -415,7 +396,7 @@ const PORTFOLIO: BilanProof = { label: 'Voir ce portfolio', project: 'portfolio'
 
 // In my own words: the grading grid forbids copying the programme, and "compétence" is the only BUT word allowed
 export const bilan = {
-  heading: ['Mes', 'compétences'],
+  heading: 'Mes compétences',
   skills: [
     {
       name: 'Réaliser',
@@ -531,7 +512,7 @@ export const bilan = {
 export type Mission = { title: string; tab: string; detail: string; tools: string[]; url?: string };
 
 export const stage = {
-  heading: ['Mon stage', 'chez', 'Orange'],
+  heading: ['Mon stage chez', 'Orange'],
   // Non-breaking hyphen: the line never breaks inside "Full-Stack"
   role: 'Développeur Full‑Stack & Power Platform',
   year: '2026',
@@ -627,27 +608,9 @@ export const loisirs: { heading: string; hobbies: Hobby[] } = {
   ] satisfies Hobby[],
 };
 
-/* ---------- Voyages ---------- */
-
-export const voyages = {
-  final: 'Hong Kong',
-};
-
 export const contact = { greeting: 'Écrivez-moi', place: 'Toulouse · Blagnac' };
 
 export const credits = [
-  {
-    what: 'Le petit fantôme de l’accueil (d’après « Shader Svg »)',
-    who: 'reuno-ui',
-    licence: 'Licence non précisée',
-    url: 'https://21st.dev/@reuno-ui/components/shader-svg',
-  },
-  {
-    what: 'Le dégradé animé du fantôme (d’après MeshGradient, recodé en WebGL)',
-    who: 'Paper Design',
-    licence: 'Apache 2.0',
-    url: 'https://github.com/paper-design/shaders',
-  },
   {
     what: 'La tour Eiffel à l’heure bleue (photo de Paris, Voyages)',
     who: 'Nick-D',
@@ -679,16 +642,10 @@ export const credits = [
     url: 'https://commons.wikimedia.org/wiki/File:Civic_Center,_Shenzhen_Lianhuashan_Park_(2018.9)_Night_(cropped).jpg',
   },
   {
-    what: 'Les tours de Hong Kong de nuit (vidéo de la section Voyages, découpée en images)',
+    what: 'Les tours de Hong Kong de nuit (photo de Voyages, image tirée d’une vidéo)',
     who: 'Henry sur Pexels',
     licence: 'licence Pexels',
     url: 'https://www.pexels.com/video/aerial-footage-of-buildings-at-night-5396825/',
-  },
-  {
-    what: 'La baie de Hong Kong de nuit (vidéo de la section Voyages, découpée en images)',
-    who: 'Henry sur Pexels',
-    licence: 'licence Pexels',
-    url: 'https://www.pexels.com/video/drone-footage-of-a-city-at-night-5396818/',
   },
 ];
 
@@ -696,7 +653,7 @@ export const credits = [
 
 export const legal = {
   title: 'Mentions légales',
-  updated: 'Dernière mise à jour : novembre 2026',
+  updated: 'Dernière mise à jour : décembre 2026',
   host: {
     name: 'GitHub Pages, un service de GitHub, Inc.',
     address: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',

@@ -22,13 +22,16 @@
   --color-paper: #ffffff;
   /* Dark squares of the chessboard (Loisirs), grey enough for the black pieces */
   --color-board: #7e8b86;
-  /* The third colour beside black and white, the green of the northern lights (home page, footer): on black
-     only, for what must stand out (the first strip of languages, project tools, focus rings) */
+  /* The third colour beside black and white, the green of the northern lights: on black only, for what must stand
+     out (project tools, focus rings) */
   --color-aurora: #70e4b4;
-  /* The other colours of the lights, for the first strip only (.aurora-ink): light enough to read on black */
-  --color-aurora-teal: #62d6d8;
-  --color-aurora-violet: #a993ff;
-  --color-aurora-pink: #ee9ad8;
+  /* The home page (Hero.tsx): in the evening, its plum, the bare canvas and the cream of the name; at night, the dark
+     that falls over the picture and the light that leaves for the house */
+  --color-dusk: #2a1230;
+  --color-dusk-light: #f7d3b0;
+  --color-dusk-paper: #fff6e0;
+  --color-midnight: #10184a;
+  --color-lamp: #ff9c38;
   --color-code: #141b22;
   --color-code-bar: #0e1419;
   --color-code-ink: #d6e2e8;
@@ -55,29 +58,15 @@
   /* A key coming back up: expo jumped most of the way in one frame then crept, it rose in two steps */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
-
-  /* The colours of the northern lights sliding through the first strip of languages (Intro.tsx): one period
-     of .aurora-ink */
-  --animate-aurora-drift: aurora-drift 26s linear infinite;
-  @keyframes aurora-drift {
-    to {
-      transform: translate3d(-33.3333%, 0, 0);
-    }
-  }
 }
 
 /* Room of a browser bar floating over the bottom of the page, on a phone where nothing else keeps clear of it (set by
-   main.tsx): the home page's name and buttons, the Intro's strips and Voyages' collage stay above it */
+   main.tsx): the home page's buttons stay above it */
 :root {
   --overlay: 0px;
-}
-
-/* The ASCII roses of the home page (lib/asciiRose.ts): the pink one, the red one, their heart; the stem in aurora.
-   Static: read only by the canvas */
-@theme static {
-  --color-rose: #e8679a;
-  --color-rose-red: #e0313f;
-  --color-rose-heart: #f5c542;
+  /* How high the brushed edges of the paintings are, and the bands the sections open on (Band.tsx) */
+  --edge: clamp(28px, 3.4vw, 60px);
+  --band: clamp(190px, 23vw, 46svh);
 }
 
 /* Keyboard keys of Mes outils (Keyboard.tsx), each tool in its brand's colour (Simple Icons, Devicon). Static:
@@ -222,22 +211,6 @@ html.dark .keep-light {
   }
 }
 
-/* Laid over white letters on black with mix-blend-mode darken: the letters take its colours, the black stays
-   black. Three periods wide, repeating, so that sliding by one (aurora-drift) loops */
-.aurora-ink {
-  background: linear-gradient(
-      90deg,
-      var(--color-aurora),
-      var(--color-aurora-teal),
-      var(--color-aurora-violet),
-      var(--color-aurora-pink),
-      var(--color-aurora-violet),
-      var(--color-aurora-teal),
-      var(--color-aurora)
-    )
-    0 0 / 33.3333% 100% repeat-x;
-}
-
 @keyframes menu-rise {
   from {
     opacity: 0;
@@ -321,39 +294,6 @@ html.dark .keep-light {
   }
 }
 
-/* Scrim under the Hong Kong captions (the one gradient the house rules allow: text on a picture) */
-.hk-scrim {
-  background: linear-gradient(
-    to top,
-    rgb(6 10 20 / 0.85) 0%,
-    rgb(6 10 20 / 0.35) 38%,
-    rgb(6 10 20 / 0) 62%
-  ); /* taste-skill-ignore: scrim under text on a picture */
-}
-
-/* The ghost of the home page square (Ghost.tsx): its shape cuts the moving gradient, it floats and blinks */
-.ghost-shape {
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 231 289'%3E%3Cpath d='M230.809 115.385V249.411C230.809 269.923 214.985 287.282 194.495 288.411C184.544 288.949 175.364 285.718 168.26 280C159.746 273.154 147.769 273.461 139.178 280.23C132.638 285.384 124.381 288.462 115.379 288.462C106.377 288.462 98.1451 285.384 91.6055 280.23C82.912 273.385 70.9353 273.385 62.2415 280.23C55.7532 285.334 47.598 288.411 38.7246 288.462C17.4132 288.615 0 270.667 0 249.359V115.385C0 51.6667 51.6756 0 115.404 0C179.134 0 230.809 51.6667 230.809 115.385Z'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-}
-
-@keyframes ghost-float {
-  50% {
-    transform: translateY(-5%);
-  }
-}
-
-@keyframes eye-blink {
-  0%,
-  90%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
-}
-
 /* Dotted flight route marching along (Voyages) */
 @keyframes march {
   to {
@@ -377,4 +317,114 @@ html.dark .keep-light {
 }
 .ticket-stub {
   --x: 0;
+}
+
+/* ---------- The paintings ---------- */
+
+/* The home page (Hero.tsx), as tall as the screen and the brushed edge of what follows */
+.home {
+  height: calc(max(100svh, 560px) + var(--edge));
+}
+/* Measured by homePainting.ts: without motion, the rule above gives everything a 0.01 ms transition, and the size would
+   be read half-way */
+.home-name,
+.home-name * {
+  transition: none !important;
+}
+.home-line {
+  display: inline-block;
+}
+.home-actions {
+  --low: calc(max(2.5rem, 7svh) + var(--overlay));
+}
+/* Evening: the name is drawn by the canvas, behind the poppies; the h1 only gives its place, centred */
+.home[data-hour='soir'] {
+  & .home-words {
+    align-items: center;
+  }
+  & .home-name {
+    /* How far down the poppies let the letters be whole: on a screen wider than the picture, its top is cut off */
+    --foot: min(53svh, 100svh - 26.4vw);
+    --size: min(17.4vw, (var(--foot) - 9svh) / 1.03);
+    margin-top: calc(var(--foot) - 1.03 * var(--size));
+    font-size: var(--size);
+    /* Read only where there is no canvas (no WebGL) */
+    color: var(--color-dusk-paper);
+    opacity: 0;
+  }
+  & .home-actions {
+    position: absolute;
+    bottom: var(--low);
+  }
+}
+/* Night: stacked on the left, under the aurora */
+.home[data-hour='nuit'] {
+  & .home-words {
+    align-items: flex-start;
+    padding-inline: max(var(--spacing-gutter), 5vw);
+  }
+  & .home-name {
+    margin-top: 15svh;
+    font-size: min(13vw, 25svh);
+  }
+  & .home-line {
+    display: block;
+  }
+  & .home-actions {
+    margin-top: 4.5svh;
+  }
+}
+/* Between a phone and a wide screen the poppies stand close together: the name clears them */
+@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 5/4) {
+  .home[data-hour='soir'] .home-name {
+    margin-top: calc(45svh - 1.03 * var(--size));
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  .home .home-line {
+    display: block;
+  }
+  .home[data-hour='soir'] .home-name {
+    margin-top: 15svh;
+    font-size: min(29vw, 17svh);
+    text-align: center;
+  }
+  .home[data-hour='nuit'] .home-name {
+    margin-top: 12svh;
+    font-size: min(26vw, 14svh);
+  }
+}
+
+/* A strip of the page's black whose upper edge is brushed */
+.brushed {
+  height: var(--edge);
+  background: var(--color-bg);
+  mask: url('./assets/painting/bord.webp') center / max(100%, 1100px) 100% no-repeat;
+}
+
+/* The band a section opens on (Band.tsx), and its title, on one line where it fits, in the middle */
+.band {
+  mask:
+    url('./assets/painting/bord.webp') top / max(100%, 1100px) var(--edge) no-repeat,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--edge) + 2px) no-repeat,
+    url('./assets/painting/bord-bas.webp') bottom / max(100%, 1100px) var(--edge) no-repeat; /* taste-skill-ignore: a mask */
+}
+.band-title {
+  display: grid;
+  align-content: center;
+  height: var(--band);
+  font-size: min(clamp(3.25rem, 1rem + 8vw, 10rem), 22svh);
+  font-weight: 640;
+  text-wrap: balance;
+  text-shadow: 0 0.02em 0.22em rgb(28 10 40 / 0.5);
+}
+
+/* Over the waterfall (Scenery.tsx), so that the words can be read */
+.scenery-shade {
+  background: linear-gradient(
+    90deg,
+    rgb(12 11 10 / 0.6),
+    rgb(12 11 10 / 0.24) 60%,
+    rgb(12 11 10 / 0.34)
+  ); /* taste-skill-ignore: scrim under text on a picture */
 }

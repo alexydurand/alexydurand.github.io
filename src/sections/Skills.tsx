@@ -2,6 +2,7 @@ import { useRef, type MouseEvent } from 'react';
 import { skills, ui } from '../data/content';
 import { scrollToHash } from '../lib/scroll';
 import useReveal from '../hooks/useReveal';
+import Band from '../components/Band';
 import Keyboard from '../components/Keyboard';
 
 export default function Skills() {
@@ -19,12 +20,11 @@ export default function Skills() {
       ref={root}
       tabIndex={-1}
       aria-labelledby="skills-title"
-      // Positioned, so that it paints over the hero's fixed roses (Hero.tsx): on an iPhone they are still there, for
-      // a moment, once the band above has gone up, and their stem showed through this section's top
       className="bg-bg relative pb-24 outline-none md:pb-36"
     >
-      <div className="frame pt-6 md:pt-8">
-        <h2 id="skills-title" data-reveal="0" className="display title-xl">
+      <Band view="pre" />
+      <div className="frame relative">
+        <h2 id="skills-title" className="display band-title">
           {skills.heading}
         </h2>
 

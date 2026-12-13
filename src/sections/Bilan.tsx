@@ -7,9 +7,8 @@ import {
   type MouseEvent,
 } from 'react';
 import { bilan, type BilanProof } from '../data/content';
-import Ghost from '../components/Ghost';
+import Band from '../components/Band';
 import Keycap from '../components/Keycap';
-import useMediaQuery from '../hooks/useMediaQuery';
 import useNear from '../hooks/useNear';
 import useReveal from '../hooks/useReveal';
 import clsx from '../lib/clsx';
@@ -46,23 +45,9 @@ export default function Bilan() {
   const root = useRef<HTMLElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const keys = useRef<(HTMLButtonElement | null)[]>([]);
-  const peek = useRef<HTMLDivElement>(null);
-  // As in Intro: at 1 the ghost hides and stops drawing, which it must do off screen
-  const away = useRef(1);
   const [active, setActive] = useState(0);
   const near = useNear(board);
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   useReveal(root);
-
-  useEffect(() => {
-    const ghost = peek.current;
-    if (!ghost) return;
-    const seen = new IntersectionObserver(([entry]) => {
-      away.current = entry.isIntersecting ? 0 : 1;
-    });
-    seen.observe(ghost);
-    return () => seen.disconnect();
-  }, [reducedMotion]);
 
   // A project's card leads here: its skill shows on arrival (ProjectDetail)
   useEffect(() => {
@@ -95,27 +80,14 @@ export default function Bilan() {
       ref={root}
       tabIndex={-1}
       aria-labelledby="bilan-title"
-      className="bg-bg text-ink pb-16 outline-none"
+      className="bg-bg text-ink relative pb-16 outline-none"
     >
-      <div className="frame relative pt-8 md:pt-12">
-        <h2 id="bilan-title" className="display title-xl max-sm:text-[15vw]">
-          <span data-reveal="0" className="block">
-            {bilan.heading[0]}
-          </span>
-          <span data-reveal="1" className="block md:pl-[3vw]">
-            {bilan.heading[1]}
-          </span>
+      {/* The peaks rather than the hills under them */}
+      <Band view="champs" className="object-[50%_3%]" />
+      <div className="frame relative">
+        <h2 id="bilan-title" className="display band-title">
+          {bilan.heading}
         </h2>
-        {/* Beside the title: on a phone level with « Mes », where the long word below leaves room */}
-        {!reducedMotion && (
-          <div
-            ref={peek}
-            aria-hidden
-            className="pointer-events-none absolute top-8 right-[9%] aspect-[231/289] h-[min(3.5rem,13vw)] sm:top-auto sm:bottom-0 sm:h-[clamp(5rem,12vw,10rem)]"
-          >
-            <Ghost progress={away} />
-          </div>
-        )}
       </div>
 
       <div
