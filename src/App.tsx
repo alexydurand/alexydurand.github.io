@@ -26,10 +26,13 @@ export default function App() {
       <main id="contenu" tabIndex={-1} className="outline-none">
         <Hero />
         <Intro />
-        <Skills />
-        <Projects />
-        <Bilan />
-        <Stage />
+        {/* One black behind the four: the aurora of each (Aurora.tsx) starts over the end of the one above */}
+        <div className="bg-bg relative isolate overflow-x-clip">
+          <Skills />
+          <Projects />
+          <Bilan />
+          <Stage />
+        </div>
         <Scenery>
           <Loisirs />
           <Voyages />

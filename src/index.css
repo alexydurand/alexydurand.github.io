@@ -5,19 +5,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Sober palette after PaperDrops: beige paper, near-black ink, white. Orange and stage black only in Stage */
+  /* Sober palette after PaperDrops: beige paper, near-black ink, white. Orange only in Stage */
   --color-bg: #f8f6f1;
   --color-surface: #efebe3;
   --color-surface-2: #e3ded3;
   --color-ink: #12110f;
-  /* Black that stays black in dark mode: dark bands and cards (intro, projects, contact). The deep black of Stage,
-     the black of the whole site */
+  /* Black that stays black in dark mode: dark bands and cards (intro, projects, contact). The deep
+     black of the whole site */
   --color-coal: #0c0b0a;
   --color-muted: #6c675e;
   --color-accent: #12110f;
   --color-accent-ink: #ffffff;
   --color-orange: #e77d2f;
-  --color-stage: #0c0b0a;
   --color-night: #060a14;
   --color-paper: #ffffff;
   /* Dark squares of the chessboard (Loisirs), grey enough for the black pieces */
@@ -62,9 +61,8 @@
   --overlay: 0px;
   /* How far down the page rests at its top, for the painting to run behind the status bar of an iPhone (lib/scroll.ts) */
   --runway: 0px;
-  /* How high the brushed edges of the paintings are, and the bands the sections open on (Band.tsx) */
+  /* How high the brushed edges of the paintings are */
   --edge: clamp(28px, 3.4vw, 60px);
-  --band: clamp(190px, 23vw, 46svh);
 }
 
 /* Keyboard keys of Mes outils (Keyboard.tsx), each tool in its brand's colour (Simple Icons, Devicon). Static:
@@ -107,7 +105,7 @@
   --color-key-gsap: #0ae448;
 }
 
-/* The dark page. The fixed tokens (coal, paper, aurora, stage, night, orange, code-*) keep their colour */
+/* The dark page. The fixed tokens (coal, paper, aurora, night, orange, code-*) keep their colour */
 html.dark {
   color-scheme: dark;
   --color-bg: #0c0b0a;
@@ -371,21 +369,12 @@ html.dark .keep-light {
   mask: url('./assets/painting/bord.webp') center / max(100%, 1100px) 100% no-repeat;
 }
 
-/* The band a section opens on (Band.tsx), and its title, on one line where it fits, in the middle */
-.band {
-  mask:
-    url('./assets/painting/bord.webp') top / max(100%, 1100px) var(--edge) no-repeat,
-    linear-gradient(#000 0 0) center / 100% calc(100% - 2 * var(--edge) + 2px) no-repeat,
-    url('./assets/painting/bord-bas.webp') bottom / max(100%, 1100px) var(--edge) no-repeat; /* taste-skill-ignore: a mask */
-}
-.band-title {
-  display: grid;
-  align-content: center;
-  height: var(--band);
+/* The title of a section that opens on an aurora (Aurora.tsx), on one line where it fits */
+.aurora-title {
+  padding-top: clamp(7.5rem, 14vw, 13rem);
   font-size: min(clamp(3.25rem, 1rem + 8vw, 10rem), 22svh);
-  font-weight: 640;
+  line-height: 1;
   text-wrap: balance;
-  text-shadow: 0 0.02em 0.22em rgb(28 10 40 / 0.5);
 }
 
 /* Over the waterfall (Scenery.tsx), so that the words can be read */

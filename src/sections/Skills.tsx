@@ -2,7 +2,7 @@ import { useRef, type MouseEvent } from 'react';
 import { skills, ui } from '../data/content';
 import { scrollToHash } from '../lib/scroll';
 import useReveal from '../hooks/useReveal';
-import Band from '../components/Band';
+import Aurora from '../components/Aurora';
 import Keyboard from '../components/Keyboard';
 
 export default function Skills() {
@@ -20,11 +20,11 @@ export default function Skills() {
       ref={root}
       tabIndex={-1}
       aria-labelledby="skills-title"
-      className="bg-bg relative pb-24 outline-none md:pb-36"
+      className="relative pb-24 outline-none md:pb-36"
     >
-      <Band view="pre" />
+      <Aurora view="outils" />
       <div className="frame relative">
-        <h2 id="skills-title" className="display band-title">
+        <h2 id="skills-title" className="display aurora-title">
           {skills.heading}
         </h2>
 

@@ -1,5 +1,5 @@
 import { person, ui } from '../data/content';
-import Band from '../components/Band';
+import Aurora from '../components/Aurora';
 import ProjectStack from '../components/ProjectStack';
 
 export default function Projects() {
@@ -8,19 +8,19 @@ export default function Projects() {
       id="projets"
       tabIndex={-1}
       aria-labelledby="projets-title"
-      className="bg-bg relative pb-12 outline-none md:pb-16"
+      className="relative pb-12 outline-none md:pb-16"
     >
-      <Band view="ferme" />
+      <Aurora view="projets" />
       <div className="frame relative">
-        <div className="flex flex-col items-start gap-2 md:flex-row md:justify-between md:gap-6">
-          <h2 id="projets-title" className="display band-title">
+        <div className="flex flex-col items-start gap-2 md:flex-row md:items-end md:justify-between md:gap-6">
+          <h2 id="projets-title" className="display aurora-title">
             {ui.projects}
           </h2>
           <a
             href={person.github}
             target="_blank"
             rel="noreferrer"
-            className="text-body inline-flex shrink-0 items-center gap-2 py-2.5 underline decoration-1 underline-offset-4 hover:decoration-2 max-md:mt-6 md:mt-(--edge)"
+            className="text-body inline-flex shrink-0 items-center gap-2 py-2.5 underline decoration-1 underline-offset-4 hover:decoration-2 max-md:mt-6 md:mb-2.5"
           >
             {/* Simple Icons (CC0) */}
             <svg aria-hidden viewBox="0 0 24 24" className="size-[1.2em] fill-current">

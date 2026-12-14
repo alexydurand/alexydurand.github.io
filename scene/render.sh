@@ -5,8 +5,8 @@
 #
 # À part, à la main, dans un dossier de travail (bake.mjs = bake.ts compilé) :
 # - cascade.py -- <saison> 1920 1080 48 : la cascade (winter, autumn, summer, spring, night), puis raw.py et bake.mjs
-# - scene.py -- <heure> 1920 800 48 <pre|ferme|champs|tournesols>, puis grade.py <heure>-<vue>, raw.py, bake.mjs :
-#   les bandeaux, peints ensuite par le navigateur (capture.js) -> bande-<vue>-<heure>.webp
+# - aurora.py, puis raw.py <nom>, bake.mjs <nom>.rgb <nom>-mask.rgb 1920 960 <nom>.bin fine et cwebp (l'image et son
+#   masque) : les aurores en tête des sections, peintes ensuite par le navigateur (capture.js) -> aurore-<section>.webp
 set -e
 here=${0:a:h}; img=$here/../src/assets/painting; work=$(mktemp -d)
 cp $here/*.py $work; $here/../node_modules/.bin/rolldown $here/bake.ts -p node -f esm -o $work/bake.mjs >/dev/null

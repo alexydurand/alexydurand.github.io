@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { stage, ui } from '../data/content';
 import useReveal from '../hooks/useReveal';
 import orangeLogo from '../assets/logos/orange.svg';
-import Band from '../components/Band';
+import Aurora from '../components/Aurora';
 import MissionKeys from '../components/MissionKeys';
 import clsx from '../lib/clsx';
 
@@ -30,17 +30,17 @@ export default function Stage() {
       tabIndex={-1}
       aria-labelledby="stage-title"
       data-theme="dark"
-      className="bg-stage relative pb-12 text-white outline-none md:pb-16"
+      className="relative pb-12 text-white outline-none md:pb-16"
     >
-      <Band view="tournesols" />
+      <Aurora view="stage" />
       <div className="frame relative">
-        <h2 id="stage-title" className="display band-title">
+        <h2 id="stage-title" className="display aurora-title">
           <span>
             {stage.heading[0]} <span className="text-orange">{stage.heading[1]}</span>
           </span>
         </h2>
 
-        <div className="mt-16 grid items-start gap-x-6 gap-y-12 md:mt-28 md:grid-cols-12">
+        <div className="mt-16 grid items-start gap-x-6 gap-y-12 md:mt-20 md:grid-cols-12">
           <div className="grows-in aspect-square w-full md:col-span-5 md:ml-[3vw]">
             <img
               src={orangeLogo}

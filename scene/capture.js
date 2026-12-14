@@ -1,5 +1,11 @@
-// Run in the page (dev server), it paints a picture once and gives it as a WebP data URL: what is shown still, the end
-// of the page (-fin) and, cut out, the plants. `dir` holds the .bin, .webp and -mask.webp made by render.sh.
+// Run in the page (dev server), it paints a picture once and gives it as a WebP data URL: the auroras the sections open on
+// (aurora.py) and, cut out, the plants. `dir` holds the .bin, .webp and -mask.webp made by render.sh.
+
+// How much of an aurora shows, from its top down: it comes out of the page's black and goes back to it. In the file, not
+// in CSS: a mask over the whole width costs the browser as the page scrolls
+const FADE = [[0, 0], [0.08, 0.06], [0.17, 0.3], [0.27, 0.75], [0.36, 1], [0.5, 1], [0.92, 0]]; // prettier-ignore
+const SHOWN = 0.66;
+
 export async function capture(dir, name, width, height, cut = false) {
   const { createPainting } = await import('/src/lib/painting.ts');
   const paint = async (ground) => {
@@ -27,7 +33,14 @@ export async function capture(dir, name, width, height, cut = false) {
     return [out, ctx];
   };
   const [black, ctx] = await paint(0);
-  if (!cut) return black.toDataURL('image/webp', 0.84);
+  if (!cut) {
+    const fade = ctx.createLinearGradient(0, 0, 0, black.height);
+    for (const [at, a] of FADE) fade.addColorStop(at, `rgb(0 0 0 / ${a * SHOWN})`);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, black.width, black.height);
+    return black.toDataURL('image/webp', 0.84);
+  }
   // What changes with the ground is see-through
   const [, other] = await paint(1);
   const a = ctx.getImageData(0, 0, black.width, black.height);
