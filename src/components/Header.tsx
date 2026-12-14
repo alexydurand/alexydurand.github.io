@@ -93,7 +93,15 @@ export default function Header() {
       pending = 0;
       const header = bar.current?.parentElement;
       // Hidden while scrolling down: nothing to read, skip the hit-testing
-      if (header && !down) setBand(unreadable(header, lightText) ? bandUnder(header) : null);
+      if (!header || down) return;
+      const below = document
+        .elementsFromPoint(window.innerWidth / 2, (bar.current?.offsetHeight ?? 64) / 2)
+        // The first one that belongs to a themed section: the intro's empty wrapper lies over the home page
+        .find((el) => !header.contains(el) && el.closest('[data-theme]'));
+      // Light words on the dark page, dark ones over what stays light (home page, skills review)
+      lightText = below?.closest('[data-theme]')?.getAttribute('data-theme') !== 'light';
+      setDark(lightText);
+      setBand(unreadable(header, lightText) ? bandUnder(header) : null);
     };
     const onScroll = () => {
       const y = window.scrollY;
@@ -104,15 +112,8 @@ export default function Header() {
       if (down) return;
       // At most every 80 ms: the test hit-tests a few dozen points
       if (!pending) pending = window.setTimeout(check, 80);
-      const below = document
-        .elementsFromPoint(window.innerWidth / 2, (bar.current?.offsetHeight ?? 64) / 2)
-        // The first one that belongs to a themed section: the intro's empty wrapper lies over the home page
-        .find((el) => !bar.current?.parentElement?.contains(el) && el.closest('[data-theme]'));
-      // Light words on the dark page, dark ones over what stays light (home page, skills review)
-      lightText = below?.closest('[data-theme]')?.getAttribute('data-theme') !== 'light';
-      setDark(lightText);
     };
-    onScroll();
+    check();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.clearTimeout(pending);
@@ -246,7 +247,7 @@ export default function Header() {
           id="menu-mobile"
           ref={panel}
           hidden={!open}
-          className="bg-coal visible fixed inset-0 pt-24 text-white lg:hidden"
+          className="bg-coal visible fixed inset-0 touch-none pt-24 text-white lg:hidden"
         >
           <nav aria-label={ui.menu} className="frame flex h-full flex-col justify-between pb-10">
             <ul>

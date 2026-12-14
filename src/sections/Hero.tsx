@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { hero, person } from '../data/content';
 import useMediaQuery from '../hooks/useMediaQuery';
 import { paintHome } from '../lib/homePainting';
-import { rest, RUNWAY, scrollToHash } from '../lib/scroll';
+import { rest, RUNWAY, scrollToHash, settle } from '../lib/scroll';
 
 /**
  * The home page: a landscape at night in oil (lib/homePainting.ts), the name in its sky. Taller than the screen by
@@ -28,12 +28,12 @@ export default function Hero() {
 
   useEffect(() => {
     if (!RUNWAY) return;
-    // Safari may put the page back at 0 as it finishes loading. Capture: Lenis stops scrollend on its way
+    // Safari may put the page back at 0 as it finishes loading
     window.addEventListener('load', rest);
-    window.addEventListener('scrollend', rest, true);
+    window.addEventListener('scrollend', settle);
     return () => {
       window.removeEventListener('load', rest);
-      window.removeEventListener('scrollend', rest, true);
+      window.removeEventListener('scrollend', settle);
     };
   }, []);
 

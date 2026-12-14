@@ -24,11 +24,9 @@ if (import.meta.env.DEV) {
  */
 export default function ProjectKeys({
   stack,
-  walls,
   onOpen,
 }: {
   stack: string[];
-  walls: boolean;
   onOpen: MouseEventHandler<HTMLDivElement>;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
@@ -64,20 +62,22 @@ export default function ProjectKeys({
               the card. Turned so that their sides show, and less lit */}
           <div
             style={
-              { '--cols': Math.min(slots, 5), '--cols-lg': Math.min(slots, 3) } as CSSProperties
+              {
+                '--cols': Math.min(slots, 5),
+                '--cols-lg': Math.min(slots, 3),
+                '--tilt': '34deg',
+                '--turn': '8deg',
+              } as CSSProperties
             }
-            className="bg-surface grid origin-bottom rotate-x-[34deg] -rotate-z-8 grid-flow-row-dense grid-cols-[repeat(var(--cols),var(--k))] gap-[calc(var(--k)*0.18)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] text-[calc(var(--k)*0.28)] shadow-[0_1rem_2rem_rgb(0_0_0/0.6)] [--k:min(2.75rem,calc((var(--card-w)_-_4.75rem)/6.12))] [--shine:0.14] transform-3d lg:grid-cols-[repeat(var(--cols-lg),var(--k))] lg:[--k:min(2.75rem,calc((var(--card-w)*0.38_-_5.25rem)/3.76))]"
+            className="key-board bg-surface grid origin-bottom grid-flow-row-dense grid-cols-[repeat(var(--cols),var(--k))] gap-[calc(var(--k)*0.18)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] text-[calc(var(--k)*0.28)] shadow-[0_1rem_2rem_rgb(0_0_0/0.6)] [--k:min(2.75rem,calc((var(--card-w)_-_4.75rem)/6.12))] [--shine:0.14] lg:grid-cols-[repeat(var(--cols-lg),var(--k))] lg:[--k:min(2.75rem,calc((var(--card-w)*0.38_-_5.25rem)/3.76))]"
           >
             {keys.map(({ name, logo, wide }) => (
               <span
                 key={name}
                 onPointerEnter={() => setPicked(name)}
-                className={clsx(
-                  'pointer-events-none relative h-(--k) transform-3d',
-                  wide && 'col-span-2',
-                )}
+                className={clsx('pointer-events-none relative h-(--k)', wide && 'col-span-2')}
               >
-                <Keycap logo={logo} label={name} walls={walls} pressed={picked === name} />
+                <Keycap logo={logo} label={name} pressed={picked === name} />
               </span>
             ))}
           </div>

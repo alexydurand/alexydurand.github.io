@@ -1,8 +1,6 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 import { contact, person, ui } from '../data/content';
 import Chevron from '../components/Chevron';
-import Keycap from '../components/Keycap';
-import useNear from '../hooks/useNear';
 import useReveal from '../hooks/useReveal';
 
 // The address is the title row's link (Écrivez-moi): no row of its own
@@ -29,8 +27,6 @@ function Arrow({ className }: { className?: string }) {
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
   useReveal(root);
-  // The key's walls only near the screen, like every key
-  const near = useNear(root);
 
   return (
     <section
@@ -40,7 +36,7 @@ export default function Contact() {
       aria-labelledby="contact-title"
       className="outline-none"
     >
-      {/* The waterfall (Scenery) goes on behind. A row like the ones below: hovering it shifts the words, presses the key and turns its arrow right */}
+      {/* The waterfall (Scenery) goes on behind. A row like the ones below: hovering it shifts the words and the arrow */}
       <h2 id="contact-title" data-theme="dark" className="text-white">
         <a
           href={`mailto:${person.email}`}
@@ -51,21 +47,7 @@ export default function Contact() {
               {contact.greeting}
             </span>
           </span>
-          <Chevron className="-mr-2 mb-1 md:hidden" />
-          {/* A light key of the keyboard (Mes outils), turned a little, like those of Mes loisirs */}
-          <span
-            aria-hidden
-            style={{ '--key': 'var(--color-ink)' } as CSSProperties}
-            className="pointer-events-none relative mb-1 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] [--k:clamp(3.5rem,5vw,5rem)] transform-3d max-md:hidden"
-          >
-            <Keycap
-              light
-              walls={near}
-              label={
-                <Arrow className="ease-out-expo size-[46%] transition-transform duration-300 group-hover:rotate-45 motion-reduce:transition-none" />
-              }
-            />
-          </span>
+          <Chevron className="ease-out-expo -mr-2 mb-1 transition-transform duration-300 group-hover:translate-x-2 motion-reduce:transition-none max-md:group-hover:translate-x-0 md:size-12" />
         </a>
       </h2>
 

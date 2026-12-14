@@ -35,16 +35,12 @@ export default function Scenery({ children }: { children: ReactNode }) {
     let gone = false;
     let seen = false;
     let t = 0;
-    let odd = false;
     let season = wanted.current;
     let painting: Awaited<ReturnType<typeof createPainting>> | null = null;
     const draw = (clock: number) =>
       painting?.draw(still ? 99 : t, clock, { cursor: [0.5, 0.2], ascii: 0, seed: [0, 0] }); // prettier-ignore
     const tick = (clock: number, delta: number) => {
       t += Math.min(delta, 50) / 1000;
-      // Once painted, every other frame
-      odd = !odd;
-      if (t > TIME + FLIGHT && odd) return;
       draw(clock);
     };
     const resized = new ResizeObserver(() => {
@@ -68,8 +64,10 @@ export default function Scenery({ children }: { children: ReactNode }) {
       painting.resize();
       if (!still) painting.drift(DRIFT[season]);
       resized.observe(el);
-      if (still) draw(0);
-      else if (seen) gsap.ticker.add(tick);
+      // Its first strokes while still out of sight: the first time is slow
+      t = FLIGHT + 0.05;
+      draw(0);
+      if (seen && !still) gsap.ticker.add(tick);
       turn.current();
     };
     turn.current = async () => {

@@ -137,7 +137,7 @@ export default function ProjectDetail({
     const el = dialog.current;
     if (!el) return;
     const onMove = (e: TouchEvent) => {
-      const box = e.target instanceof Element && e.target.closest('[data-lenis-prevent]');
+      const box = e.target instanceof Element && e.target.closest('[data-scrolls]');
       if (!box || box.scrollHeight <= box.clientHeight) e.preventDefault();
     };
     el.addEventListener('touchmove', onMove, { passive: false });
@@ -198,7 +198,7 @@ export default function ProjectDetail({
         <div
           ref={box}
           inert={skillsOpen}
-          data-lenis-prevent
+          data-scrolls
           className="flex w-full flex-col overflow-y-auto overscroll-contain lg:flex-row"
         >
           <div
@@ -251,7 +251,7 @@ export default function ProjectDetail({
         {skillsOpen && (
           <div
             ref={skills}
-            data-lenis-prevent
+            data-scrolls
             className="bg-coal absolute inset-0 overflow-y-auto overscroll-contain rounded-2xl text-white"
           >
             {/* Sizes in em, as for the project: shrink() only has to change the font size of this block */}

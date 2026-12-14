@@ -1,28 +1,29 @@
 import { useEffect, type RefObject } from 'react';
-import { gsap } from '../lib/gsap';
 import { prefersReducedMotion } from '../lib/motion';
 
 /**
- * Entrance for every [data-reveal] element inside `root`: rises 28px and fades in once,
- * staggered by its data-reveal value (0, 1, 2… → 0, 80, 160ms).
+ * Entrance for every [data-reveal] element inside `root` (index.css): rises 28px and fades in once, a little up the
+ * screen, staggered by its data-reveal value (0, 1, 2… → 0, 80, 160ms).
  */
 export default function useReveal(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((item) => {
-        const order = Number(item.dataset.reveal) || 0;
-        gsap.to(item, {
-          opacity: 1,
-          y: 0,
-          duration: 1.1,
-          delay: order * 0.08,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: item, start: 'top 90%', once: true },
-        });
-      });
-    }, el);
-    return () => ctx.revert();
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          seen.unobserve(target);
+          (target as HTMLElement).dataset.shown = '';
+        }
+      },
+      // What a jump went past is shown too
+      { rootMargin: '100000px 0px -10% 0px' },
+    );
+    for (const item of el.querySelectorAll<HTMLElement>('[data-reveal]')) {
+      item.style.transitionDelay = `${(Number(item.dataset.reveal) || 0) * 80}ms`;
+      seen.observe(item);
+    }
+    return () => seen.disconnect();
   }, [root]);
 }

@@ -44,8 +44,9 @@ const COATS = [
 ];
 
 /**
- * Where the picture can't run behind the status bar of a phone (Android, Safari before 26; see RUNWAY), the colour of
- * its sky does while it is on screen, the black of the site otherwise: theme-color, or the body's in Safari.
+ * Where the picture can't run behind the status bar of a phone (Android, Safari before 26; see RUNWAY), and above it as
+ * the page bounces at its top, the colour of its sky does while it is on screen, the black of the site otherwise:
+ * theme-color, or the body's in Safari.
  */
 const statusBar = (token: 'zenith' | 'bg') => {
   const colour = getComputedStyle(document.documentElement).getPropertyValue(`--color-${token}`);
@@ -88,6 +89,9 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
     ]);
     if (gone) return;
     const cover = still ? null : createCover(over, COATS);
+    // Drawn once, then wiped, while the word is typed: the first time is slow, and it came with the first scroll
+    cover?.draw(0.5, 0);
+    cover?.draw(0, 0);
     const state = { t: 0, ascii: 0, shine: 0, cursor: [0.3, 0.2] };
     const aim = [0.3, 0.2];
     painting.resize();
@@ -118,7 +122,7 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
         end,
       );
       tl.to([actions, document.querySelector('header')], { opacity: 1, duration: 0.5 }, end + 0.45);
-      if (tall && !RUNWAY) {
+      if (tall) {
         let sky = false;
         const follow = () => {
           const on = scrollY < canvas.clientHeight / 2;
@@ -156,21 +160,17 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
 
     let tallness = 1;
     let shown = -1;
-    let odd = false;
     const draw = (clock: number) => {
       const p = clamp01((scrollY - RUNWAY) / (tallness * 0.8));
-      if (p === 1 && shown === 1 && scrollY > tallness) return;
-      // Once painted, the wind and the stars are the only ones to move: every other frame is enough
-      odd = !odd;
       // Its stars come from a quarter of the way on
-      if (cover && (p !== shown || (p > 0.26 && odd))) cover.draw(p, clock);
+      if (cover && (p !== shown || p > 0.26)) cover.draw(p, clock);
       if (cover && p !== shown) {
         dusk.style.opacity = String(clamp01(p / 0.4) * 0.8);
         // Under the strokes
         actions.inert = p > 0.4;
       }
       shown = p;
-      if (p === 1 || (cover && odd && state.t >= TIME + FLIGHT)) return;
+      if (p === 1) return;
       state.cursor.forEach((at, i) => (state.cursor[i] += (aim[i] - at) * 0.08));
       painting.draw(state.t, clock, { ...state, seed: house, shine: still ? 0 : state.shine });
     };
@@ -182,10 +182,16 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
       if (still) draw(0);
     });
     resized.observe(canvas);
-    if (!still) gsap.ticker.add(draw);
+    // Nothing is drawn, or even asked, once it is out of sight
+    const sight = new IntersectionObserver(([entry]) => {
+      gsap.ticker.remove(draw);
+      if (entry.isIntersecting) gsap.ticker.add(draw);
+    });
+    if (!still) sight.observe(canvas);
     stops.push(() => {
       removeEventListener('pointermove', look);
       resized.disconnect();
+      sight.disconnect();
       gsap.ticker.remove(draw);
     });
   }

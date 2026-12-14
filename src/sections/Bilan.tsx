@@ -9,7 +9,6 @@ import {
 import { bilan, type BilanProof } from '../data/content';
 import Band from '../components/Band';
 import Keycap from '../components/Keycap';
-import useNear from '../hooks/useNear';
 import useReveal from '../hooks/useReveal';
 import clsx from '../lib/clsx';
 import { scrollToHash } from '../lib/scroll';
@@ -43,10 +42,8 @@ function showProof(e: MouseEvent<HTMLAnchorElement>, proof: BilanProof) {
  */
 export default function Bilan() {
   const root = useRef<HTMLElement>(null);
-  const board = useRef<HTMLDivElement>(null);
   const keys = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const near = useNear(board);
   useReveal(root);
 
   // A project's card leads here: its skill shows on arrival (ProjectDetail)
@@ -98,7 +95,6 @@ export default function Bilan() {
       >
         <div className="flex justify-center py-4 perspective-[1600px] lg:col-span-5 lg:py-10">
           <div
-            ref={board}
             role="tablist"
             aria-orientation="vertical"
             aria-labelledby="bilan-title"
@@ -109,10 +105,11 @@ export default function Bilan() {
                 // Less light on these long keys than on the tools' ones
                 '--shine': 0.12,
                 // Barely turned: the pointer leaving a key sideways for its story must not cross another key
-                transform: 'rotateX(36deg) rotateZ(-8deg)',
+                '--tilt': '36deg',
+                '--turn': '8deg',
               } as CSSProperties
             }
-            className="bg-surface grid gap-[calc(var(--k)*0.16)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] text-[calc(var(--k)*0.36)] shadow-[0_2rem_4rem_rgb(0_0_0/0.6)] transform-3d"
+            className="key-board bg-surface grid gap-[calc(var(--k)*0.16)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] text-[calc(var(--k)*0.36)] shadow-[0_2rem_4rem_rgb(0_0_0/0.6)]"
           >
             {SKILLS.map((s, i) => (
               <button
@@ -136,12 +133,11 @@ export default function Bilan() {
                       i === active ? `var(--color-key-${COLORS[i][0]})` : 'var(--color-surface-2)',
                   } as CSSProperties
                 }
-                className="group pointer-events-none relative h-(--k) w-[calc(var(--k)*4.6)] cursor-pointer transform-3d"
+                className="group pointer-events-none relative h-(--k) w-[calc(var(--k)*4.6)] cursor-pointer"
               >
                 <Keycap
                   label={s.name}
                   light={i === active && COLORS[i][1]}
-                  walls={near}
                   pressed={i === active}
                 />
               </button>

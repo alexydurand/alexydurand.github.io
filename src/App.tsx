@@ -1,4 +1,3 @@
-import useSmoothScroll from './hooks/useSmoothScroll';
 import Header from './components/Header';
 import Hero from './sections/Hero';
 import Intro from './sections/Intro';
@@ -15,7 +14,6 @@ import Footer from './sections/Footer';
 import { ui } from './data/content';
 
 export default function App() {
-  useSmoothScroll();
   return (
     <>
       <a

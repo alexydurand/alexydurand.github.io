@@ -105,12 +105,6 @@
   --color-key-tailwindcss: #06b6d4;
   --color-key-threedotjs: #55585f;
   --color-key-gsap: #0ae448;
-  /* The keys of the rows of Mes loisirs (Loisirs.tsx), each in a colour of its season behind: autumn leaves,
-     summer water, spring blossom, winter night */
-  --color-key-hobby-jeux: #eaa13c;
-  --color-key-hobby-musique: #62d6d8;
-  --color-key-hobby-f1: #f3a6cf;
-  --color-key-hobby-echecs: #a993ff;
 }
 
 /* The dark page. The fixed tokens (coal, paper, aurora, stage, night, orange, code-*) keep their colour */
@@ -140,15 +134,6 @@ html.dark .keep-light {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
-  }
-
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
   }
 
   body {
@@ -198,10 +183,34 @@ html.dark .keep-light {
   animation-play-state: paused;
 }
 
-/* Elements that animate in with JS start visible; JS adds .will-reveal only when motion is allowed. */
+/* Elements that animate in start visible; JS adds .will-reveal only when motion is allowed, then data-shown
+   (useReveal.ts). */
 .will-reveal [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translateY(28px);
+  transition:
+    opacity 1.1s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo);
+}
+.will-reveal [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* The Orange logo (Stage.tsx) grows as it scrolls in, moved by the browser; where it can't, it is there at full size */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .grows-in {
+      animation: grows-in linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 52%;
+    }
+  }
+}
+@keyframes grows-in {
+  from {
+    transform: scale(0.3) rotate(-8deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,6 +231,21 @@ html.dark .keep-light {
 
 .menu-item {
   animation: menu-rise 0.7s var(--ease-out-expo) both;
+}
+
+/* Boards of keys (Keycap.tsx), tilted back (--tilt) and turned (--turn). What stands on them is drawn in the plane of the
+   board, moved --dx and --dy of its height, where the eye sees it from this angle: a single layer to move for the whole
+   board, when true 3D took eight a key, more than three hundred on the page, sorted again at every frame */
+.key-board {
+  --dx: calc(tan(var(--tilt)) * sin(var(--turn)));
+  --dy: calc(tan(var(--tilt)) * cos(var(--turn)) * -1);
+  transform: rotateX(var(--tilt)) rotateZ(calc(var(--turn) * -1));
+}
+/* How high a key stands, 1 at rest */
+@property --rise {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
 }
 
 /* Projects: a fan of cards. Each one is placed from --off, its distance to the centre (ProjectStack) */
@@ -293,13 +317,6 @@ html.dark .keep-light {
 @media (hover: hover) {
   .stack-card:hover {
     --lift: -0.4rem;
-  }
-}
-
-/* Dotted flight route marching along (Voyages) */
-@keyframes march {
-  to {
-    stroke-dashoffset: -24;
   }
 }
 

@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { gsap } from '../lib/gsap';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { stage, ui } from '../data/content';
-import { prefersReducedMotion } from '../lib/motion';
 import useReveal from '../hooks/useReveal';
 import orangeLogo from '../assets/logos/orange.svg';
 import Band from '../components/Band';
 import MissionKeys from '../components/MissionKeys';
-import useNear from '../hooks/useNear';
 import clsx from '../lib/clsx';
 
 // Tabs: the arrows move from mission to mission
@@ -14,11 +11,8 @@ const MOVE: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
 
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
-  const square = useRef<HTMLDivElement>(null);
-  const missions = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const near = useNear(missions);
   useReveal(root);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -28,30 +22,6 @@ export default function Stage() {
     setActive(next);
     tabs.current[next]?.focus();
   };
-
-  // The Orange logo grows as the section scrolls in
-  useEffect(() => {
-    const el = root.current;
-    if (!el || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        square.current,
-        { scale: 0.3, rotate: -8 },
-        {
-          scale: 1,
-          rotate: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: square.current,
-            start: 'top bottom',
-            end: 'center 45%',
-            scrub: 0.6,
-          },
-        },
-      );
-    }, el);
-    return () => ctx.revert();
-  }, []);
 
   return (
     <section
@@ -71,10 +41,7 @@ export default function Stage() {
         </h2>
 
         <div className="mt-16 grid items-start gap-x-6 gap-y-12 md:mt-28 md:grid-cols-12">
-          <div
-            ref={square}
-            className="aspect-square w-full will-change-transform md:col-span-5 md:ml-[3vw]"
-          >
+          <div className="grows-in aspect-square w-full md:col-span-5 md:ml-[3vw]">
             <img
               src={orangeLogo}
               alt={ui.orangeLogo}
@@ -113,7 +80,7 @@ export default function Stage() {
         </h3>
         {/* Tabs: the missions listed on the left, the one chosen on the right. Both columns as tall: the tabs share the
             height of the panels, which all sit in the same cell of the grid (the longest sets it) */}
-        <div ref={missions} className="mt-10 grid gap-8 md:grid-cols-12 md:gap-6">
+        <div className="mt-10 grid gap-8 md:grid-cols-12 md:gap-6">
           <div
             role="tablist"
             aria-orientation="vertical"
@@ -175,8 +142,8 @@ export default function Stage() {
                 {/* Under the keys up to lg: beside them, a long name (JavaScript) sent the link to the next line */}
                 <div className="mt-16 flex flex-col items-start justify-between gap-x-6 gap-y-4 lg:flex-row lg:items-center">
                   {/* Every panel has its keys, so that each is as tall as when shown (the grid cell takes the
-                      tallest; without them, the tabs moved). Walls only for the one shown */}
-                  <MissionKeys tools={m.tools} walls={near && i === active} />
+                      tallest; without them, the tabs moved) */}
+                  <MissionKeys tools={m.tools} />
                   {m.url && (
                     <a
                       href={m.url}

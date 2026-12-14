@@ -14,7 +14,7 @@ const KEYS = new Map(
  * A mission's tools as the keys of Mes outils, on a board turned the same way. The key reached by the pointer (or
  * focused, or tapped) sinks and stays down until another one takes its place, its name on the right of the board.
  */
-export default function MissionKeys({ tools, walls }: { tools: string[]; walls: boolean }) {
+export default function MissionKeys({ tools }: { tools: string[] }) {
   const [picked, setPicked] = useState<string | null>(null);
   const keys = tools.filter((t) => KEYS.has(t));
 
@@ -25,10 +25,11 @@ export default function MissionKeys({ tools, walls }: { tools: string[]; walls: 
           {
             '--k': 'clamp(3.25rem, 2rem + 2.4vw, 4.5rem)',
             gridTemplateColumns: `repeat(${keys.length}, var(--k))`,
-            transform: 'rotateX(38deg) rotateZ(-24deg)',
+            '--tilt': '38deg',
+            '--turn': '24deg',
           } as CSSProperties
         }
-        className="bg-surface grid shrink-0 gap-[calc(var(--k)*0.1)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] shadow-[0_2rem_4rem_rgb(0_0_0/0.6)] transform-3d"
+        className="key-board bg-surface grid shrink-0 gap-[calc(var(--k)*0.1)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] shadow-[0_2rem_4rem_rgb(0_0_0/0.6)]"
       >
         {keys.map((t) => (
           <button
@@ -38,9 +39,9 @@ export default function MissionKeys({ tools, walls }: { tools: string[]; walls: 
             onPointerEnter={() => setPicked(t)}
             onFocus={() => setPicked(t)}
             onPointerDown={() => setPicked(t)}
-            className="group pointer-events-none relative size-(--k) cursor-pointer transform-3d"
+            className="group pointer-events-none relative size-(--k) cursor-pointer"
           >
-            <Keycap logo={KEYS.get(t)} walls={walls} pressed={picked === t} />
+            <Keycap logo={KEYS.get(t)} pressed={picked === t} />
           </button>
         ))}
       </div>

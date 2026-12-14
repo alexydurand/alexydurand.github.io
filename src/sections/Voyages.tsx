@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useMediaQuery from '../hooks/useMediaQuery';
 import useNear from '../hooks/useNear';
-import clsx from '../lib/clsx';
+import { fly } from '../lib/flight';
 import { ui } from '../data/content';
 import hongKong from '../assets/cities/hong-kong.webp';
 import lisbonne from '../assets/cities/lisbonne.webp';
@@ -114,17 +114,13 @@ function routePath(route: [number, number][], W: number, H: number) {
 
 export default function Voyages() {
   const stage = useRef<HTMLDivElement>(null);
+  const route = useRef<HTMLCanvasElement>(null);
   const plane = useRef<SVGSVGElement>(null);
   const [box, setBox] = useState<[number, number]>([0, 0]);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const mobile = useMediaQuery('(max-width: 767px)');
   // The plane and the dotted route never stop by themselves, even far off screen: only near the collage
   const near = useNear(stage);
-
-  useEffect(() => {
-    if (near) plane.current?.unpauseAnimations();
-    else plane.current?.pauseAnimations();
-  }, [near, box]);
 
   // The route is drawn in pixels so the plane keeps its shape: follow the stage size
   useEffect(() => {
@@ -135,35 +131,22 @@ export default function Voyages() {
     return () => ro.disconnect();
   }, []);
 
+  const [w, h] = box;
+  const d = near && w > 0 ? routePath(mobile ? ROUTE_MOBILE : ROUTE, w, h) : null;
+  useEffect(() => {
+    if (d && route.current) return fly(route.current, plane.current, d);
+  }, [d]);
+
   return (
     // Its title and sentence are the last row of Loisirs, just above
     <section aria-label={ui.travel} className="relative z-10">
       <div
         ref={stage}
         data-theme="dark"
-        className={clsx(
-          // Transparent: the waterfall of Loisirs (Scenery) goes on behind the collage
-          'relative h-svh overflow-hidden',
-          !near && '[&_*]:[animation-play-state:paused]',
-        )}
+        // Transparent: the waterfall of Loisirs (Scenery) goes on behind the collage
+        className="relative h-svh overflow-hidden"
       >
-        {box[0] > 0 && (
-          <svg
-            aria-hidden
-            viewBox={`0 0 ${box[0]} ${box[1]}`}
-            className="absolute inset-0 size-full"
-          >
-            <path
-              id="voyages-route"
-              d={routePath(mobile ? ROUTE_MOBILE : ROUTE, box[0], box[1])}
-              fill="none"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray="1 11"
-              className="stroke-ink/35 max-md:stroke-ink/85 animate-[march_1.2s_linear_infinite] motion-reduce:animate-none"
-            />
-          </svg>
-        )}
+        <canvas ref={route} aria-hidden className="text-ink/85 absolute inset-0 size-full" />
         <div className="absolute inset-0">
           {SLOTS.map((s) => {
             const [w, h, x, y] = mobile ? s.mobile : s.desktop;
@@ -196,21 +179,17 @@ export default function Voyages() {
           })}
         </div>
         {/* The plane flies over the pictures, along the route drawn under them */}
-        {!reducedMotion && box[0] > 0 && (
+        {!reducedMotion && (
           <svg
             ref={plane}
             aria-hidden
-            viewBox={`0 0 ${box[0]} ${box[1]}`}
-            className="pointer-events-none absolute inset-0 size-full"
+            viewBox="-14 -14 28 28"
+            className="pointer-events-none absolute top-0 left-0 size-7 will-change-transform"
           >
             <path
               d="M13 0 4-1.6-1-9.5h-3.2L-1-1.6h-7.5L-10.5-5.5h-2L-11 0l-1.5 5.5h2L-8 1.6h7L-4 9.5h3.2L4 1.6Z"
               className="fill-ink"
-            >
-              <animateMotion dur="18s" repeatCount="indefinite" rotate="auto">
-                <mpath href="#voyages-route" />
-              </animateMotion>
-            </path>
+            />
           </svg>
         )}
       </div>

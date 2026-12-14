@@ -7,8 +7,6 @@ import {
   type PointerEvent,
 } from 'react';
 import { projects, ui, type Project } from '../data/content';
-import useMediaQuery from '../hooks/useMediaQuery';
-import useNear from '../hooks/useNear';
 import clsx from '../lib/clsx';
 import ProjectDetail from './ProjectDetail';
 import ProjectFragment from './ProjectFragment';
@@ -29,11 +27,6 @@ const ARROW =
 export default function ProjectStack() {
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState<HTMLElement | null>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const near = useNear(stage);
-  // On a touch screen only the middle card's keys have walls: a phone struggled with the 3D layers of all six
-  // while a card slid, and the side ones barely show
-  const touch = useMediaQuery('(hover: none)');
   const drag = useRef<{ x: number; step: number; moved: boolean } | null>(null);
   // Set by a drag, so that the click ending it opens nothing
   const dragged = useRef(false);
@@ -107,7 +100,6 @@ export default function ProjectStack() {
         onKeyDown={onKeyDown}
       >
         <div
-          ref={stage}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={(e) => endDrag(e, true)}
@@ -137,7 +129,6 @@ export default function ProjectStack() {
                   <p className="sr-only">{p.stack.join(', ')}</p>
                   <ProjectKeys
                     stack={p.stack}
-                    walls={near && (!touch || off === 0)}
                     onOpen={(e) => open(i, e.currentTarget.closest('article'))}
                   />
                 </div>
