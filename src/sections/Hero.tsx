@@ -1,13 +1,11 @@
 import { useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { hero, person } from '../data/content';
 import useMediaQuery from '../hooks/useMediaQuery';
-import clsx from '../lib/clsx';
 import { paintHome } from '../lib/homePainting';
-import { HOUR, NIGHT } from '../lib/hour';
 import { scrollToHash } from '../lib/scroll';
 
 /**
- * The home page: the landscape of the hour in oil (lib/homePainting.ts), the name in its sky. Taller than the screen by
+ * The home page: a landscape at night in oil (lib/homePainting.ts), the name in its sky. Taller than the screen by
  * the brushed edge of what follows (Intro.tsx), which shows only once the page moves.
  */
 export default function Hero() {
@@ -27,9 +25,9 @@ export default function Hero() {
     };
   }, [tall]);
 
-  const toContact = (e: MouseEvent<HTMLAnchorElement>) => {
+  const go = (e: MouseEvent<HTMLAnchorElement>, hash: string) => {
     e.preventDefault();
-    scrollToHash('#contact');
+    scrollToHash(hash);
   };
 
   return (
@@ -39,11 +37,7 @@ export default function Hero() {
       tabIndex={-1}
       aria-labelledby="hero-title"
       data-theme="dark"
-      className={clsx(
-        'home relative overflow-hidden outline-none',
-        NIGHT ? 'bg-coal text-ink' : 'bg-dusk-light text-dusk',
-      )}
-      data-hour={HOUR}
+      className="home bg-coal text-ink relative overflow-hidden outline-none"
     >
       <canvas
         key={String(tall)}
@@ -69,7 +63,7 @@ export default function Hero() {
           className="bg-lamp absolute left-[calc(100%+0.3em)] size-[0.4em] rounded-full opacity-0 shadow-[0_0_40px_12px_var(--color-lamp)]"
         />
       </p>
-      <div className="home-words pointer-events-none absolute inset-x-0 top-0 bottom-(--edge) flex flex-col">
+      <div className="home-words pointer-events-none absolute inset-x-0 top-0 bottom-(--edge) flex flex-col items-center">
         <h1
           id="hero-title"
           data-home="name"
@@ -80,7 +74,7 @@ export default function Hero() {
             <span key={word} aria-hidden>
               {i > 0 && ' '}
               {/* Each word rises out of a line just under its letters */}
-              <span className="home-line [clip-path:inset(-0.2em_-0.1em_-0.22em)]">
+              <span className="inline-block [clip-path:inset(-0.2em_-0.1em_-0.22em)]">
                 <span data-word className="inline-block">
                   {word}
                 </span>
@@ -90,25 +84,19 @@ export default function Hero() {
         </h1>
         <div
           data-home="actions"
-          className="home-actions pointer-events-auto flex items-center gap-x-6"
+          className="home-actions pointer-events-auto absolute flex items-center gap-x-6"
         >
           <a
-            href={person.cv}
-            download
-            className={clsx(
-              'text-body ease-out-quart relative inline-flex min-h-13 items-center px-5 font-medium whitespace-nowrap transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0 md:px-6.5',
-              NIGHT ? 'bg-accent text-accent-ink' : 'bg-dusk text-dusk-paper',
-            )}
+            href="#projets"
+            onClick={(e) => go(e, '#projets')}
+            className="bg-accent text-accent-ink text-body ease-out-quart relative inline-flex min-h-13 items-center px-5 font-medium whitespace-nowrap transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0 md:px-6.5"
           >
             {hero.action}
           </a>
           <a
             href="#contact"
-            onClick={toContact}
-            className={clsx(
-              'text-body py-3 underline decoration-1 underline-offset-4 hover:decoration-2',
-              !NIGHT && 'text-dusk-paper [text-shadow:0_0_12px_var(--color-dusk)]',
-            )}
+            onClick={(e) => go(e, '#contact')}
+            className="text-body py-3 underline decoration-1 underline-offset-4 [text-shadow:0_0_12px_var(--color-coal)] hover:decoration-2"
           >
             {hero.secondary}
           </a>

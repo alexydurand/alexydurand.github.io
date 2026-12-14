@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { gsap } from '../lib/gsap';
 import { stage, ui } from '../data/content';
-import { NIGHT } from '../lib/hour';
 import { prefersReducedMotion } from '../lib/motion';
 import useReveal from '../hooks/useReveal';
 import orangeLogo from '../assets/logos/orange.svg';
@@ -66,10 +65,8 @@ export default function Stage() {
       <Band view="tournesols" />
       <div className="frame relative">
         <h2 id="stage-title" className="display band-title">
-          {/* The orange word is lost in the evening's sunset */}
           <span>
-            {stage.heading[0]}{' '}
-            <span className={clsx(NIGHT && 'text-orange')}>{stage.heading[1]}</span>
+            {stage.heading[0]} <span className="text-orange">{stage.heading[1]}</span>
           </span>
         </h2>
 

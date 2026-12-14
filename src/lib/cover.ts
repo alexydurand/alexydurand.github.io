@@ -1,28 +1,26 @@
 import { compile, pointStrokes, STROKE_FRAG, STROKE_VERT } from './painting';
+import { createStars } from './stars';
 
 type Colour = [number, number, number];
-export interface Coat {
-  colours: Colour[];
-  /** This many small dabs scattered over the coats instead of one more; after them in the list */
-  dabs?: number;
-}
 
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Colour;
-export const coat = (...hex: string[]): Coat => ({ colours: hex.map(rgb) });
+export const coat = (...hex: string[]) => hex.map(rgb);
 
 const FLIGHT = 0.09;
 
 /**
  * Broad strokes that paint the picture over from its foot up as the page scrolls, coat after coat, and come off as it
- * scrolls back: each frame is drawn from the progress alone.
+ * scrolls back; on the last coat, the black, stars that shine now and then, over the words that follow.
  */
-export function createCover(canvas: HTMLCanvasElement, coats: Coat[]) {
+export function createCover(canvas: HTMLCanvasElement, coats: Colour[][]) {
   const gl = canvas.getContext('webgl2', { antialias: false })!;
   const { p, u } = compile(gl, STROKE_VERT, STROKE_FRAG);
   const buffer = gl.createBuffer();
-  const solid = coats.filter((c) => !c.dabs).length - 1;
-  const last = coats[solid].colours[0];
+  const solid = coats.length - 1;
+  const last = coats[solid][0];
+  const vao = gl.createVertexArray();
+  const stars = createStars(gl);
   let count = 0;
 
   const resize = () => {
@@ -47,17 +45,8 @@ export function createCover(canvas: HTMLCanvasElement, coats: Coat[]) {
       out.push(x / w, y / h, l, b, angle, at, Math.random(), flat ? 0 : 1);
       out.push(c[0] * light, c[1] * light, c[2] * light, (Math.random() - 0.5) * 0.4);
     };
-    coats.forEach(({ colours, dabs }, i) => {
+    coats.forEach((colours, i) => {
       const from = i * 0.1;
-      if (dabs) {
-        for (let k = 0; k < dabs; k++) {
-          const size = 1.2 + Math.random() ** 3 * 2.6;
-          // Once the black has passed there
-          const up = Math.random() * 0.7;
-          lay(Math.random() * w, (1 - up) * h, size * 1.3, size, k, 0.4 + up * 0.5 + Math.random() * 0.06, colours[0]); // prettier-ignore
-        }
-        return;
-      }
       // The last coat is laid closer: nothing must show through
       const gap = wid * (i === solid ? 0.8 : 1.1);
       const rows = Math.ceil(h / gap) + 2;
@@ -83,7 +72,17 @@ export function createCover(canvas: HTMLCanvasElement, coats: Coat[]) {
           );
         }
     });
+    const sky = Math.min(140, Math.max(44, (w * h) / 9500));
+    stars.set(
+      Array.from({ length: sky }, () => {
+        const up = Math.random() * 0.9;
+        // Once the black has passed there
+        const at = 0.26 + up * 0.5 + Math.random() * 0.06;
+        return [Math.random(), 1 - up, (1 + Math.random() ** 3 * 1.9) * dpr, at];
+      }),
+    );
     count = out.length / 12;
+    gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -95,20 +94,24 @@ export function createCover(canvas: HTMLCanvasElement, coats: Coat[]) {
     gl.uniform1f(u('flight'), FLIGHT);
     gl.uniform1f(u('sweep'), 1);
     gl.uniform1f(u('grain'), 0.34);
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   };
   resize();
 
   return {
     resize,
-    draw(progress: number) {
+    draw(progress: number, clock: number) {
       // No hole left between the hairs at the end: the last coat's colour fills in underneath
       const full = Math.min(1, Math.max(0, (progress - 0.88) / 0.1));
       gl.clearColor(last[0] * full, last[1] * full, last[2] * full, full);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      if (progress <= 0) return;
+      gl.useProgram(p);
+      gl.bindVertexArray(vao);
       gl.uniform1f(u('time'), progress);
-      if (progress > 0) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      stars.draw(clock, progress, 0.45);
     },
   };
 }

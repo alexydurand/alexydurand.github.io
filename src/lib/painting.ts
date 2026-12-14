@@ -1,6 +1,7 @@
+import { createStars } from './stars';
 import { readStrokes, STRIDE, type Plan } from './strokes';
 
-// Strokes laid once into a texture (colour, then relief and what stands in front of the name), never redrawn: once the
+// Strokes laid once into a texture (colour, then relief), never redrawn: once the
 // picture is painted, a frame costs a single pass over the screen.
 
 export const STROKE_VERT = `#version 300 es
@@ -40,33 +41,48 @@ void main(){
   a *= mix(1., smoothstep(.12, .42, hair), smoothstep(.1, 1., q.x) * .8);
   if (a < .02) discard;
   float thick = (.35 + .65 * hair) * smoothstep(0., .5, side) + .35 * smoothstep(.45, .1, side);
-  // flags: 1 land, 2 in front of the name. The sky is laid thin, it stays calm behind the words
-  float land = mod(extra.y, 2.), front = step(1.5, extra.y);
+  // flags: odd, land. The sky is laid thin, it stays calm behind the words
+  float land = mod(extra.y, 2.);
   paint = vec4(colour * (1. + (hair - .5) * mix(.02, grain, land)), a);
-  relief = vec4(mix(.5 + (thick - .5) * .3, thick, land), front, 1., a);
+  relief = vec4(mix(.5 + (thick - .5) * .3, thick, land), 0., 1., a);
 }`;
 const SCREEN_VERT = `#version 300 es
 out vec2 p; void main(){ p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
 const SCREEN_FRAG = `#version 300 es
 precision highp float;
 in vec2 p; out vec4 o;
-uniform sampler2D paint, relief, mask, glyphs, picture_, name;
-uniform vec4 view; uniform vec2 size, cursor, cell; uniform vec3 ground; uniform float clock, ascii, ratio, nameY, nameOn; uniform vec2 seed; uniform vec3 ink;
+uniform sampler2D paint, relief, mask, glyphs, picture_;
+uniform vec4 view; uniform vec2 size, cursor, cell; uniform vec3 ground; uniform float clock, ascii, ratio; uniform vec2 seed;
+// How much a point is in the zone whose blue is v in the mask. Not on the edge between two others, whose blue passes
+// through v: the outline of the lake and of the mountains ran like the waterfall
+float zone(vec2 uv, float b, float v, float far, float near){
+  float w = smoothstep(far, near, abs(b - v));
+  if (w > 0.) {
+    vec2 e = 3. / vec2(textureSize(mask, 0));
+    for (int i = 0; i < 4; i++) {
+      vec2 to = i < 2 ? vec2(float(i) * 2. - 1., 0.) : vec2(0., float(i) * 2. - 5.);
+      w = min(w, smoothstep(far, near, abs(texture(mask, uv + to * e).b - v)));
+    }
+  }
+  return w;
+}
 void main(){
   vec2 s = vec2(p.x, 1. - p.y);
   vec2 uv = (s - view.xy) / view.zw;
   vec3 m = texture(mask, uv).rgb;
-  // wind in the grass: gusts that cross the meadow; ripples on the lake
+  // wind: gusts that cross the meadow
   float gust = sin(uv.x * 9. - clock * 1.1 + sin(uv.y * 14. + clock * .3) * 1.3) * .5 + .5;
   float near = m.g;
   vec2 sway = vec2(sin(clock * 1.9 + uv.x * 34. + uv.y * 21.) * .6 + gust, 0.) * near * .0026;
+  // the trees (the mask's red, none at their foot): slower, each bending as one, its leaves stirring a little
+  sway.x += (sin(clock * .8 + uv.x * 23.) * .45 + gust * .7 + sin(clock * 2.6 + uv.x * 190. + uv.y * 150.) * .16) * m.r * .0034;
   vec2 q = p + vec2(sway.x * view.z, 0.);
-  // the lake (.65 in the mask's blue): its streaks slide level
-  float lake = smoothstep(.12, .04, abs(m.b - .65));
+  // water (.65 in the mask's blue): its streaks slide level
+  float lake = zone(uv, m.b, .65, .12, .04);
   q.x += sin(uv.y * 420. + clock * 1.6) * sin(uv.y * 90. - clock * .7) * lake * .0016 * view.z;
   vec4 c = texture(paint, q); vec4 r = texture(relief, q);
   // the waterfall (.50 in the mask): its paint runs down, twice over, one fading in as the other starts again
-  float falls = smoothstep(.08, .03, abs(m.b - .50));
+  float falls = zone(uv, m.b, .50, .08, .03);
   if (falls > 0.) {
     float f1 = fract(clock * .55), f2 = fract(f1 + .5), run = .085 * view.w;
     vec2 d1 = vec2(0., (f1 - .5) * run), d2 = vec2(0., (f2 - .5) * run);
@@ -89,15 +105,11 @@ void main(){
     vec3 pc = texture(picture_, cu).rgb; float L = dot(pc, vec3(.3, .59, .11));
     float from = length((cu - seed) * vec2(ratio, 1.)) + .10 * fract(sin(dot(g, vec2(12.9, 78.2))) * 43758.5);
     float on = smoothstep(0., .05, ascii * 1.9 - from), edge = on * (1. - smoothstep(.0, .22, ascii * 1.9 - from));
-    // on the dark the light is written, on white paper the shade
-    float paper = step(.5, ground.g), W = mix(L, 1. - L, paper);
-    float k = W > .30 ? 5. + mod(g.x + g.y * 3., 6.) : floor(clamp(W / .30, 0., .99) * 5.);
+    float k = L > .30 ? 5. + mod(g.x + g.y * 3., 6.) : floor(clamp(L / .30, 0., .99) * 5.);
     float t = texture(glyphs, vec2((k + in_.x) / 11., in_.y)).r;
-    under = mix(ground, mix(pc * 1.7 + .10, pc * .8, paper), t * on);
-    under = mix(under + edge * t * vec3(1., .85, .55), mix(under, vec3(.09, .125, .10), edge * t), paper);
+    under = mix(ground, pc * 1.7 + .10, t * on) + edge * t * vec3(1., .85, .55);
   }
   col = mix(under, col, c.a);
-  if (nameOn > 0.) { float t = texture(name, vec2(s.x, s.y - nameY)).r * step(0., s.y - nameY) * nameOn; col = mix(col, ink * (1. + (lit - 1.) * .25), t * (1. - smoothstep(.25, .75, r.g)) * smoothstep(.0, .9, c.a)); }
   o = vec4(col, 1.);
 }`;
 
@@ -112,6 +124,8 @@ export interface Scene extends Plan {
   flight: number;
   /** What must stay on the screen when the picture is cropped (uv) */
   focus: [number, number];
+  /** Where its painted stars are (uv) and their radius (of its height): they shine now and then */
+  stars?: number[][];
 }
 
 /** Petals, leaves, snow: dabs of paint going through the air over the picture */
@@ -207,7 +221,7 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
     [...' .:ioalexy '].forEach((g, i) => c.fillText(g, i * 36 + 18, 32));
   }
   const glyphTex = texture(glyphs as unknown as TexImageSource);
-  let nameTex = texture(null, 1, 1);
+  const stars = createStars(gl);
 
   const buffer = gl.createBuffer();
   const vao = gl.createVertexArray();
@@ -250,6 +264,14 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
     const [vw, vh] = [(picture.width * k) / w, (picture.height * k) / h];
     const clamp = (o: number, s: number) => Math.min(0, Math.max(1 - s, o));
     view = [clamp(0.5 - scene.focus[0] * vw, vw), clamp(0.5 - scene.focus[1] * vh, vh), vw, vh];
+    stars.set(
+      (scene.stars ?? []).map(([u, v, r], i, all) => [
+        view[0] + u * vw,
+        view[1] + v * vh,
+        Math.max(r * picture.height * k, dpr),
+        (i / all.length) * 0.9,
+      ]),
+    );
     layers.forEach((t) => gl.deleteTexture(t));
     layers = [texture(null, w, h), texture(null, w, h)];
     fbo ??= gl.createFramebuffer();
@@ -336,10 +358,6 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
       (x / canvas.clientWidth - view[0]) / view[2],
       (y / canvas.clientHeight - view[1]) / view[3],
     ],
-    setName(source: OffscreenCanvas) {
-      gl.deleteTexture(nameTex);
-      nameTex = texture(source as unknown as TexImageSource);
-    },
     draw(
       t: number,
       clock: number,
@@ -347,9 +365,8 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
         cursor: number[];
         ascii: number;
         seed: [number, number];
-        nameY: number;
-        nameOn: number;
-        ink: number[];
+        /** How many of the stars shine, 0 to 1 */
+        shine?: number;
       },
     ) {
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -360,11 +377,11 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.useProgram(screen.p);
       gl.bindVertexArray(empty);
-      [layers[0], layers[1], maskTex, glyphTex, pictureTex, nameTex].forEach((x, i) => {
+      [layers[0], layers[1], maskTex, glyphTex, pictureTex].forEach((x, i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, x);
       });
-      ['paint', 'relief', 'mask', 'glyphs', 'picture_', 'name'].forEach((n, i) =>
+      ['paint', 'relief', 'mask', 'glyphs', 'picture_'].forEach((n, i) =>
         gl.uniform1i(screen.u(n), i),
       );
       gl.activeTexture(gl.TEXTURE0);
@@ -373,16 +390,14 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
       gl.uniform2f(screen.u('cursor'), o.cursor[0], o.cursor[1]);
       gl.uniform2f(screen.u('cell'), cell[0] * dpr, cell[1] * dpr);
       gl.uniform3f(screen.u('ground'), ...scene.ground);
-      gl.uniform3f(screen.u('ink'), o.ink[0], o.ink[1], o.ink[2]);
       gl.uniform1f(screen.u('clock'), clock);
       gl.uniform1f(screen.u('ascii'), o.ascii);
       gl.uniform2f(screen.u('seed'), ...o.seed);
       gl.uniform1f(screen.u('ratio'), picture.width / picture.height);
-      gl.uniform1f(screen.u('nameY'), o.nameY);
-      gl.uniform1f(screen.u('nameOn'), o.nameOn);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       // Those still on their way, over the picture
       lay(laid, before(t), t);
+      stars.draw(clock, o.shine ?? 0, 0);
       blow(clock);
     },
   };

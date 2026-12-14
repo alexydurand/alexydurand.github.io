@@ -41,9 +41,9 @@ if shot=='nuit':
         fold=fbm(X*9+k*9+3*fbm(X*2,X*0,3,9),X*0,3,120+k); hh=base-v; rays=.25+1.1*ss(.25,.8,fbm(X*34+k*9+hh*3*fold,X*0+hh*1.5,3,130+k))*(.4+fold)
         patch=ss(.25,.75,fbm(X*1.7+k*4+1,X*0+5,3,140+k)); I=np.where(hh>0,np.exp(-hh/(L*hz*(.45+.9*fold)))*ss(0,.012,hh),np.exp(hh/.012)*.0)*rays*patch
         sky=sky+(mixc(hexl(col),hexl(col2),ss(.06,.40,hh/hz)))*(I*gain*1.25*calm)[...,None]
-    rs=np.random.default_rng(4)
+    rs=np.random.default_rng(4); stars=[]
     for k in range(int(95*min(1,asp))):
-        px,py=rs.uniform(0,asp),rs.uniform(0,hz*.92); rr=rs.uniform(.0009,.0022)*(1 if rs.random()<.9 else 1.8); g=np.hypot(X-px,v-py); sky+=hexl('#fff3cf')*(ss(rr,rr*.5,g)*1.0+np.exp(-g/rr/1.2)*.18)[...,None]
+        px,py=rs.uniform(0,asp),rs.uniform(0,hz*.92); rr=rs.uniform(.0009,.0022)*(1 if rs.random()<.9 else 1.8); g=np.hypot(X-px,v-py); sky+=hexl('#fff3cf')*(ss(rr,rr*.5,g)*1.0+np.exp(-g/rr/1.2)*.18)[...,None]; stars.append((px/asp,py*H_/H,rr*H_/H))
     haze=hexl('#152f4c'); dist=800.; mx=.8; exp=1.2
 # The end of the page: morning mist over the lake, the last light of the evening; words are read over it
 if view=='fin' and shot=='matin': haze=hexl('#e4ebec'); dist=230.; mx=.60
@@ -73,3 +73,19 @@ if who: wind=wind*ss(.8,1.3,np.hypot((u-who[0]-.01)/(.035 if wide else .08),(v-w
 def save(p,d): 
     d=(np.clip(d,0,1)*255+.5).astype(np.uint8); o=oiio.ImageOutput.create(p); o.open(p,oiio.ImageSpec(d.shape[1],d.shape[0],3,'uint8')); o.write_image(d); o.close()
 save(name+'.png',img); save(name+'-mask.png',np.stack([fg,np.maximum(wind,0)*(1-lake),np.where(land,.35+.3*lake,1)],-1))
+# What the page moves (nuit): red, how far the wind bends the trees, a little past their edges; green, the grass; blue, no water: the lake stays still
+wp=name+'-wind.exr'
+if os.path.exists(wp):
+    i=oiio.ImageInput.open(wp); k=0; B=None
+    while i.seek_subimage(k,0) and B is None:
+        sp=i.spec(); c=[j for j,x in enumerate(sp.channelnames) if x.endswith('Combined.R')]
+        if c: B=np.array(i.read_image(k,0,0,sp.nchannels,'float')).reshape(sp.height,sp.width,-1)[...,c[0]]
+        k+=1
+    print('bend',B.max(),(B>0).mean())
+    B=B/max(B.max(),1e-6)
+    for ax in (0,1):
+        for d in (1,2,4): B=np.maximum(B,np.maximum(np.roll(B,d,ax),np.roll(B,-d,ax)))
+    for q in range(3):
+        for ax in (0,1): B=sum(np.roll(B,d,ax) for d in range(-3,4))/7
+    save(name+'-wind.png',np.stack([B,np.maximum(wind,0)*(1-lake),np.where(land,.35,1)],-1))
+    import json; json.dump([[round(float(x),4) for x in q] for q in stars if not land[int(q[1]*H),int(q[0]*W)]],open(name+'-stars.json','w'))

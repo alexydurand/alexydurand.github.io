@@ -18,7 +18,7 @@ export async function capture(dir, name, width, height, cut = false) {
     painting.resize();
     Math.sqrt = sqrt;
     Math.random = random;
-    painting.draw(9, 0, { cursor: [0.3, 0.2], ascii: 0, seed: [0, 0], nameY: 0, nameOn: 0, ink: [0, 0, 0] }); // prettier-ignore
+    painting.draw(9, 0, { cursor: [0.3, 0.2], ascii: 0, seed: [0, 0] }); // prettier-ignore
     const out = document.createElement('canvas');
     [out.width, out.height] = [canvas.width, canvas.height];
     const ctx = out.getContext('2d', { willReadFrequently: true });

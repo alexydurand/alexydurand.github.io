@@ -1,9 +1,10 @@
-# blender -b --factory-startup -P scene.py -- <hour> <w> <h> <samples> [view]
+# blender -b --factory-startup -P scene.py -- <hour> <w> <h> <samples> [view] [wind]
+# wind: not the picture, how far the wind bends each tree there (grade.py makes the mask of it) -> <hour>-wind.exr
 # The same country in the light of an hour. Without a view, the home page's picture. fin: the end of the page, seen from
 # higher, the lake and the meadow under a strip of sky. pre, ferme, champs, tournesols: the bands that open the sections.
 import bpy, numpy as np, sys, math
 from mathutils import Vector
-shot,W,H,S,view = (sys.argv[sys.argv.index('--')+1:]+[''])[:5]; W=int(W);H=int(H);S=int(S)
+shot,W,H,S,view = (sys.argv[sys.argv.index('--')+1:]+[''])[:5]; W=int(W);H=int(H);S=int(S); WIND=sys.argv[-1]=='wind'
 portrait = H>W
 rng=np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -133,16 +134,18 @@ def quads(c,u,v,col,mat,name,tip=1.):
     n=len(c); V=np.empty((n,4,3)); V[:,0]=c-u-v; V[:,1]=c+u-v; V[:,2]=c+u*tip+v; V[:,3]=c-u*tip+v
     mesh(name,V.reshape(-1,3),np.arange(n*4).reshape(n,4),np.repeat(col,4,0),mat)
 def unit(a): return a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
-LC=[];LU=[];LV=[];LK=[]
+LC=[];LU=[];LV=[];LK=[];LB=[]; ROOT=(0.,1.,1.)
+def bend(z): z0,hh,dist=ROOT; return np.repeat((np.clip((z-z0)/hh,0,1)**1.4*math.sqrt(hh/dist))[:,None],3,1)   # none at the foot, most at the top; a far tree bends less
 def foliage(centre,rad,n,size,c1,c2,up=0.):
     """leaves over the surface of an ellipsoid, darker low and inside"""
     d=unit(rng.normal(size=(n,3))); r=.72+.34*rng.random((n,1))**.6; bump=1+.22*(fbm(d[:,0]*3+centre[0],d[:,2]*3+d[:,1]*2+centre[1],3,77)[:,None]-.5)*2
     p=centre+d*rad*r*bump; nn=unit(d/np.asarray(rad)+.55*rng.normal(size=(n,3))*1/np.mean(rad))
     a=unit(np.cross(nn,rng.normal(size=(n,3)))+np.array([0,0,up])); bb=unit(np.cross(nn,a)); s=size*(.6+.8*rng.random((n,1)))
     k=np.clip(.45+.4*d[:,2]+.55*(r[:,0]-.85)+.28*rng.normal(size=n),0,1)
-    LC.append(p);LU.append(bb*s*.5);LV.append(a*s);LK.append(mixc(c1,c2,k))
+    LB.append(bend(p[:,2]));LC.append(p);LU.append(bb*s*.5);LV.append(a*s);LK.append(mixc(c1,c2,k))
 def tree(x,y,hh,kind='round',n=2600):
     z=float(height(x,y)); dist=math.hypot(x-cam[0],y-cam[1]); size=max(.11,dist*.0052); n=int(n)
+    global ROOT; ROOT=(z,hh,dist)
     if globals().get('view') and dist<17: return   # not in front of the lens
     if kind=='cypress':
         c1,c2=srgb('#16301f'),srgb('#5d7a35'); m=9
@@ -159,7 +162,7 @@ def tree(x,y,hh,kind='round',n=2600):
         trunk(x,y,z,hh*.5,hh*.03)
 def trunk(x,y,z,h,r):
     a=np.linspace(0,2*np.pi,7)[:-1]; b=np.c_[x+r*np.cos(a),y+r*np.sin(a),np.full(6,z-.3)]; t_=np.c_[x+r*.6*np.cos(a),y+r*.6*np.sin(a),np.full(6,z+h)]
-    i=np.arange(6); mesh('trunk',np.r_[b,t_],np.c_[i,(i+1)%6,(i+1)%6+6,i+6],np.tile(srgb('#5b4632'),(12,1)),M)
+    i=np.arange(6); v=np.r_[b,t_]; mesh('trunk',v,np.c_[i,(i+1)%6,(i+1)%6+6,i+6],bend(v[:,2]) if WIND else np.tile(srgb('#5b4632'),(12,1)),M)
 
 # left cypresses, close: the frame of the picture
 if comp=='matin':
@@ -185,7 +188,7 @@ for k in range(26):
     x=rng.uniform(-150,-60); y=rng.uniform(88,150)
     if height(x,y)>LAKE+.6: tree(x,y,rng.uniform(5,9),'round',420)
 LC=np.concatenate(LC);LU=np.concatenate(LU);LV=np.concatenate(LV);LK=np.concatenate(LK)
-quads(LC,LU,LV,LK,ML,'leaves',.3)
+quads(LC,LU,LV,np.concatenate(LB) if WIND else LK,ML,'leaves',.3)
 
 # ---------- meadow: blades, denser near
 def meadow(n,y0,y1,hmul,wmul,c0,c1,name,lean=.35):
@@ -340,6 +343,11 @@ for dv in pr.devices: dv.use=dv.type=='METAL'
 sc.cycles.device='GPU'; sc.cycles.samples=S; sc.cycles.use_denoising=True; sc.cycles.max_bounces=4; sc.cycles.use_adaptive_sampling=True
 r.resolution_x=W; r.resolution_y=H; r.film_transparent=True; vl=sc.view_layers[0]; vl.use_pass_z=True
 sc.view_settings.view_transform='Raw'; r.image_settings.media_type='MULTI_LAYER_IMAGE'; r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='32'
-r.filepath=f'{shot}{"-p" if portrait else "-"+view if view else ""}.exr'; r.use_file_extension=False
+r.filepath=f'{shot}{"-p" if portrait else "-"+view if view else ""}{"-wind" if WIND else ""}.exr'; r.use_file_extension=False
+if WIND:   # the trees glow with their bend, all the rest is black in front of them or behind
+    sway=material('sway',emit=1.); dark=bpy.data.materials.new('dark'); dark.use_nodes=True; t=dark.node_tree; t.nodes.clear(); e=t.nodes.new('ShaderNodeEmission'); e.inputs[1].default_value=0; t.links.new(e.outputs[0],t.nodes.new('ShaderNodeOutputMaterial').inputs[0])
+    for o in sc.objects:
+        if o.type=='MESH': o.data.materials.clear(); o.data.materials.append(sway if o.name.startswith(('leaves','trunk')) else dark)
+    bg.inputs[1].default_value=0; sc.cycles.use_denoising=False; sc.cycles.max_bounces=0
 np.savez(r.filepath[:-4]+'.npz',cam=cam,F=F,R=Rt,U=Up,tw=tw,th=th if portrait else tw*H/W,up0=2*up0*tw,lake=LAKE)
 bpy.ops.render.render(write_still=True)

@@ -17,19 +17,19 @@ const COVERS = import.meta.glob<string>('../assets/music/*.jpg', {
   import: 'default',
 });
 
-// The waterfall's season: the hour's while every row is closed, else that of the last one opened
+// The waterfall's season: a winter night while every row is closed, else that of the last one opened
 const SEASONS: Record<string, Season> = {
   jeux: 'autumn',
   musique: 'summer',
   f1: 'spring',
-  echecs: 'night',
+  echecs: 'winter',
 };
 
 export default function Loisirs() {
   const root = useRef<HTMLElement>(null);
   // The open rows, in the order they were opened
   const [open, setOpen] = useState<string[]>([]);
-  const season = SEASONS[open.at(-1) ?? ''] ?? null;
+  const season = SEASONS[open.at(-1) ?? ''] ?? 'night';
   const setSeason = useScenery();
   useEffect(() => setSeason?.(season), [setSeason, season]);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');

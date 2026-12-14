@@ -14,7 +14,7 @@ export const person = {
 export const hero = {
   sentence:
     'Ce qui me plaît dans l’informatique, c’est d’apprendre en continu : chaque projet me fait découvrir un nouvel outil ou une nouvelle façon de faire.',
-  action: 'Télécharger mon CV',
+  action: 'Voir mes projets',
   secondary: 'Me contacter',
 };
 

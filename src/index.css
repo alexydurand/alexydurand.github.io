@@ -25,11 +25,7 @@
   /* The third colour beside black and white, the green of the northern lights: on black only, for what must stand
      out (project tools, focus rings) */
   --color-aurora: #70e4b4;
-  /* The home page (Hero.tsx): in the evening, its plum, the bare canvas and the cream of the name; at night, the dark
-     that falls over the picture and the light that leaves for the house */
-  --color-dusk: #2a1230;
-  --color-dusk-light: #f7d3b0;
-  --color-dusk-paper: #fff6e0;
+  /* The home page (Hero.tsx): the dark that falls over the picture and the light that leaves for the house */
   --color-midnight: #10184a;
   --color-lamp: #ff9c38;
   --color-code: #141b22;
@@ -325,73 +321,22 @@ html.dark .keep-light {
 .home {
   height: calc(max(100svh, 560px) + var(--edge));
 }
-/* Measured by homePainting.ts: without motion, the rule above gives everything a 0.01 ms transition, and the size would
-   be read half-way */
-.home-name,
-.home-name * {
-  transition: none !important;
+/* The name on one line, in the sky, between the bar and the mountains */
+.home-name {
+  --size: min(12.5vw, 24svh);
+  margin-top: calc(33svh - 0.46 * var(--size));
+  font-size: var(--size);
 }
-.home-line {
-  display: inline-block;
-}
+/* At the foot of the picture, over the head of the one who sits in the grass */
 .home-actions {
-  --low: calc(max(2.5rem, 7svh) + var(--overlay));
-}
-/* Evening: the name is drawn by the canvas, behind the poppies; the h1 only gives its place, centred */
-.home[data-hour='soir'] {
-  & .home-words {
-    align-items: center;
-  }
-  & .home-name {
-    /* How far down the poppies let the letters be whole: on a screen wider than the picture, its top is cut off */
-    --foot: min(53svh, 100svh - 26.4vw);
-    --size: min(17.4vw, (var(--foot) - 9svh) / 1.03);
-    margin-top: calc(var(--foot) - 1.03 * var(--size));
-    font-size: var(--size);
-    /* Read only where there is no canvas (no WebGL) */
-    color: var(--color-dusk-paper);
-    opacity: 0;
-  }
-  & .home-actions {
-    position: absolute;
-    bottom: var(--low);
-  }
-}
-/* Night: stacked on the left, under the aurora */
-.home[data-hour='nuit'] {
-  & .home-words {
-    align-items: flex-start;
-    padding-inline: max(var(--spacing-gutter), 5vw);
-  }
-  & .home-name {
-    margin-top: 15svh;
-    font-size: min(13vw, 25svh);
-  }
-  & .home-line {
-    display: block;
-  }
-  & .home-actions {
-    margin-top: 4.5svh;
-  }
-}
-/* Between a phone and a wide screen the poppies stand close together: the name clears them */
-@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 5/4) {
-  .home[data-hour='soir'] .home-name {
-    margin-top: calc(45svh - 1.03 * var(--size));
-  }
+  bottom: calc(14svh - var(--edge) / 2);
 }
 @media (max-aspect-ratio: 7/10) {
-  .home .home-line {
-    display: block;
+  .home-name {
+    --size: 15vw;
   }
-  .home[data-hour='soir'] .home-name {
-    margin-top: 15svh;
-    font-size: min(29vw, 17svh);
-    text-align: center;
-  }
-  .home[data-hour='nuit'] .home-name {
-    margin-top: 12svh;
-    font-size: min(26vw, 14svh);
+  .home-actions {
+    bottom: max(30svh, 3rem + var(--overlay));
   }
 }
 
