@@ -160,7 +160,7 @@ export default function Voyages() {
               strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray="1 11"
-              className="stroke-ink/35 animate-[march_1.2s_linear_infinite] motion-reduce:animate-none"
+              className="stroke-ink/35 max-md:stroke-ink/85 animate-[march_1.2s_linear_infinite] motion-reduce:animate-none"
             />
           </svg>
         )}

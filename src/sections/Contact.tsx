@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties } from 'react';
 import { contact, person, ui } from '../data/content';
+import Chevron from '../components/Chevron';
 import Keycap from '../components/Keycap';
 import useNear from '../hooks/useNear';
 import useReveal from '../hooks/useReveal';
@@ -50,11 +51,12 @@ export default function Contact() {
               {contact.greeting}
             </span>
           </span>
+          <Chevron className="-mr-2 mb-1 md:hidden" />
           {/* A light key of the keyboard (Mes outils), turned a little, like those of Mes loisirs */}
           <span
             aria-hidden
             style={{ '--key': 'var(--color-ink)' } as CSSProperties}
-            className="pointer-events-none relative mb-1 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] [--k:3.5rem] transform-3d md:[--k:clamp(3.5rem,5vw,5rem)]"
+            className="pointer-events-none relative mb-1 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] [--k:clamp(3.5rem,5vw,5rem)] transform-3d max-md:hidden"
           >
             <Keycap
               light

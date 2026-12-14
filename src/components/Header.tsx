@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import clsx from '../lib/clsx';
 import { nav, person, ui } from '../data/content';
 import { lockScroll, scrollToHash } from '../lib/scroll';
@@ -158,104 +158,120 @@ export default function Header() {
     scrollToHash(href);
   };
 
-  return (
-    <header
-      className={clsx(
-        'ease-out-expo fixed inset-x-0 top-0 z-50 transition-[translate,background-color] duration-500 motion-reduce:transition-none',
-        hidden && !open && '-translate-y-full',
-      )}
-      style={band && !open ? { backgroundColor: band.bg } : undefined}
-    >
-      <div
-        ref={bar}
-        className={clsx(
-          'frame relative z-10 flex h-16 items-center justify-between transition-colors duration-300 md:h-20',
-          open || (band ? band.light : dark) ? 'text-white' : 'text-coal',
-        )}
-      >
-        <a
-          href="#top"
-          onClick={(e) => go(e, '#top')}
-          className="text-body -mx-2 px-2 py-3 font-medium tracking-tight"
-        >
-          <span data-word>
-            {person.firstName} {person.lastName}
-          </span>
-        </a>
+  const slide = clsx(
+    'ease-out-expo fixed inset-x-0 top-0 z-50 duration-500 motion-reduce:transition-none',
+    // Past the status bar of an iPhone too, where the page shows (RUNWAY)
+    hidden && !open && '-translate-y-[calc(100%+var(--runway))]',
+  );
+  const full = band && !open && !hidden;
 
-        <div className="-mr-2 flex items-center gap-1 lg:mr-0">
-          <nav aria-label={ui.mainNav} className="hidden lg:mr-3 lg:block">
-            <ul className="flex items-center gap-3">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={(e) => go(e, item.href)}
-                    className="group text-body relative block px-3 py-3"
-                  >
-                    <span data-word>{item.label}</span>
+  return (
+    <>
+      {/* The bar's colour, an element of its own that leaves the page with it: Safari on iPhone carries the colour of a bar
+        at the top of the screen up behind the clock, and kept it there once the bar was clear again */}
+      <div
+        aria-hidden
+        style={full ? ({ '--band': band.bg } as CSSProperties) : undefined}
+        className={clsx(
+          slide,
+          'pointer-events-none h-16 bg-(--band) transition-[translate,background-color,display] transition-discrete md:h-20 starting:bg-transparent',
+          !full && 'hidden',
+        )}
+      />
+      {/* On phones only its words are there (visible), not the box: Safari on iPhone looks for a fixed element in the
+          middle of the top edge and, once it has found one, even clear, trades the blur behind the clock for a flat colour */}
+      <header className={clsx(slide, 'transition-[translate] max-md:invisible')}>
+        <div
+          ref={bar}
+          className={clsx(
+            'frame relative z-10 flex h-16 items-center justify-between transition-colors duration-300 md:h-20',
+            open || (band ? band.light : dark) ? 'text-white' : 'text-coal',
+          )}
+        >
+          <a
+            href="#top"
+            onClick={(e) => go(e, '#top')}
+            className="text-body visible -mx-2 px-2 py-3 font-medium tracking-tight"
+          >
+            <span data-word>
+              {person.firstName} {person.lastName}
+            </span>
+          </a>
+
+          <div className="visible -mr-2 flex items-center gap-1 lg:mr-0">
+            <nav aria-label={ui.mainNav} className="hidden lg:mr-3 lg:block">
+              <ul className="flex items-center gap-3">
+                {nav.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={(e) => go(e, item.href)}
+                      className="group text-body relative block px-3 py-3"
+                    >
+                      <span data-word>{item.label}</span>
+                      <span
+                        aria-hidden
+                        className="ease-out-expo absolute inset-x-3 bottom-2 h-0.5 origin-right scale-x-0 bg-current transition-transform duration-300 group-hover:origin-left group-hover:scale-x-100"
+                      />
+                    </a>
+                  </li>
+                ))}
+                {/* The CV, one more word of the bar */}
+                <li>
+                  <a href={person.cv} download className="group text-body relative block px-3 py-3">
+                    <span data-word>CV</span>
                     <span
                       aria-hidden
                       className="ease-out-expo absolute inset-x-3 bottom-2 h-0.5 origin-right scale-x-0 bg-current transition-transform duration-300 group-hover:origin-left group-hover:scale-x-100"
                     />
                   </a>
                 </li>
-              ))}
-              {/* The CV, one more word of the bar */}
-              <li>
-                <a href={person.cv} download className="group text-body relative block px-3 py-3">
-                  <span data-word>CV</span>
-                  <span
-                    aria-hidden
-                    className="ease-out-expo absolute inset-x-3 bottom-2 h-0.5 origin-right scale-x-0 bg-current transition-transform duration-300 group-hover:origin-left group-hover:scale-x-100"
-                  />
-                </a>
-              </li>
-            </ul>
-          </nav>
+              </ul>
+            </nav>
 
-          <button
-            ref={toggle}
-            type="button"
-            className="text-body min-h-11 px-2 font-medium lg:hidden"
-            aria-expanded={open}
-            aria-controls="menu-mobile"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span data-word>{open ? ui.close : ui.menu}</span>
-          </button>
+            <button
+              ref={toggle}
+              type="button"
+              className="text-body min-h-11 px-2 font-medium lg:hidden"
+              aria-expanded={open}
+              aria-controls="menu-mobile"
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span data-word>{open ? ui.close : ui.menu}</span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div
-        id="menu-mobile"
-        ref={panel}
-        hidden={!open}
-        className="bg-coal fixed inset-0 pt-24 text-white lg:hidden"
-      >
-        <nav aria-label={ui.menu} className="frame flex h-full flex-col justify-between pb-10">
-          <ul>
-            {nav.map((item, i) => (
-              <li key={item.href} style={{ animationDelay: `${i * 60}ms` }} className="menu-item">
-                <a
-                  href={item.href}
-                  onClick={(e) => go(e, item.href)}
-                  className="display active:text-aurora block py-1.5 text-[min(11vw,6.5svh)]"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a
-            href={person.cv}
-            download
-            className="text-lead text-coal block rounded-lg bg-white px-5 py-4 text-center"
-          >
-            {ui.downloadCv}
-          </a>
-        </nav>
-      </div>
-    </header>
+        <div
+          id="menu-mobile"
+          ref={panel}
+          hidden={!open}
+          className="bg-coal visible fixed inset-0 pt-24 text-white lg:hidden"
+        >
+          <nav aria-label={ui.menu} className="frame flex h-full flex-col justify-between pb-10">
+            <ul>
+              {nav.map((item, i) => (
+                <li key={item.href} style={{ animationDelay: `${i * 60}ms` }} className="menu-item">
+                  <a
+                    href={item.href}
+                    onClick={(e) => go(e, item.href)}
+                    className="display active:text-aurora block py-1.5 text-[min(11vw,6.5svh)]"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={person.cv}
+              download
+              className="text-lead text-coal block rounded-lg bg-white px-5 py-4 text-center"
+            >
+              {ui.downloadCv}
+            </a>
+          </nav>
+        </div>
+      </header>
+    </>
   );
 }

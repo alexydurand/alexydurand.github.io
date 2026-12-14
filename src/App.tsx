@@ -20,7 +20,7 @@ export default function App() {
     <>
       <a
         href="#contenu"
-        className="bg-ink text-bg fixed top-3 left-3 z-[100] -translate-y-24 px-4 py-3 focus-visible:translate-y-0"
+        className="bg-ink text-bg fixed top-3 left-3 z-[100] -translate-y-[calc(6rem+var(--runway))] px-4 py-3 focus-visible:translate-y-0"
       >
         {ui.skip}
       </a>

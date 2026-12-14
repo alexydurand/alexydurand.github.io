@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
 import { prefersReducedMotion } from './lib/motion';
+import { RUNWAY } from './lib/scroll';
 
 // Content is visible by default; entrance animations only hide it when motion is allowed.
 if (!prefersReducedMotion()) document.documentElement.classList.add('will-reveal');
@@ -20,6 +21,8 @@ if (matchMedia('(pointer: coarse) and (max-width: 767px)').matches) {
   probe.remove();
   if (large - small < 40) document.documentElement.style.setProperty('--overlay', '12rem');
 }
+
+document.documentElement.style.setProperty('--runway', `${RUNWAY}px`);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

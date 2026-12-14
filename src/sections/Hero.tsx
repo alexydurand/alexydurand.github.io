@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { hero, person } from '../data/content';
 import useMediaQuery from '../hooks/useMediaQuery';
 import { paintHome } from '../lib/homePainting';
-import { scrollToHash } from '../lib/scroll';
+import { rest, RUNWAY, scrollToHash } from '../lib/scroll';
 
 /**
  * The home page: a landscape at night in oil (lib/homePainting.ts), the name in its sky. Taller than the screen by
@@ -17,13 +17,25 @@ export default function Hero() {
 
   // Before the first paint, so that nothing shows in its final place for a frame
   useLayoutEffect(() => {
-    const stop = paintHome(root.current!, tall, !arrived.current && window.scrollY === 0);
+    rest();
+    const stop = paintHome(root.current!, tall, !arrived.current && window.scrollY <= RUNWAY);
     const timer = setTimeout(() => (arrived.current = true), 1000);
     return () => {
       clearTimeout(timer);
       stop();
     };
   }, [tall]);
+
+  useEffect(() => {
+    if (!RUNWAY) return;
+    // Safari may put the page back at 0 as it finishes loading. Capture: Lenis stops scrollend on its way
+    window.addEventListener('load', rest);
+    window.addEventListener('scrollend', rest, true);
+    return () => {
+      window.removeEventListener('load', rest);
+      window.removeEventListener('scrollend', rest, true);
+    };
+  }, []);
 
   const go = (e: MouseEvent<HTMLAnchorElement>, hash: string) => {
     e.preventDefault();
@@ -54,7 +66,7 @@ export default function Hero() {
       <p
         data-home="prompt"
         aria-hidden
-        className="absolute top-1/2 left-1/2 flex -translate-1/2 items-center font-mono text-[clamp(2rem,4.2vw,4rem)] leading-none font-semibold tracking-[-0.05em] whitespace-pre"
+        className="absolute top-[calc(50%+var(--runway)/2)] left-1/2 flex -translate-1/2 items-center font-mono text-[clamp(2rem,4.2vw,4rem)] leading-none font-semibold tracking-[-0.05em] whitespace-pre"
       >
         <span>&gt; </span>
         <span data-home="typed" className="w-[calc(5ch-0.25em)]" />
@@ -63,7 +75,7 @@ export default function Hero() {
           className="bg-lamp absolute left-[calc(100%+0.3em)] size-[0.4em] rounded-full opacity-0 shadow-[0_0_40px_12px_var(--color-lamp)]"
         />
       </p>
-      <div className="home-words pointer-events-none absolute inset-x-0 top-0 bottom-(--edge) flex flex-col items-center">
+      <div className="home-words pointer-events-none absolute inset-x-0 top-(--runway) bottom-(--edge) flex flex-col items-center">
         <h1
           id="hero-title"
           data-home="name"
@@ -89,14 +101,14 @@ export default function Hero() {
           <a
             href="#projets"
             onClick={(e) => go(e, '#projets')}
-            className="bg-accent text-accent-ink text-body ease-out-quart relative inline-flex min-h-13 items-center px-5 font-medium whitespace-nowrap transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0 md:px-6.5"
+            className="bg-accent text-accent-ink text-body ease-out-quart relative inline-flex min-h-13 items-center px-6.5 font-medium whitespace-nowrap transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0 max-md:min-h-12 max-md:px-4.5 max-md:text-base"
           >
             {hero.action}
           </a>
           <a
             href="#contact"
             onClick={(e) => go(e, '#contact')}
-            className="text-body py-3 underline decoration-1 underline-offset-4 [text-shadow:0_0_12px_var(--color-coal)] hover:decoration-2"
+            className="text-body py-3 underline decoration-1 underline-offset-4 [text-shadow:0_0_12px_var(--color-coal)] hover:decoration-2 max-md:text-base"
           >
             {hero.secondary}
           </a>

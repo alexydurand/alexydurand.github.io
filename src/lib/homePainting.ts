@@ -4,6 +4,7 @@ import { coat, createCover } from './cover';
 import { gsap } from './gsap';
 import { clamp01, prefersReducedMotion } from './motion';
 import { createPainting, type Scene } from './painting';
+import { RUNWAY } from './scroll';
 
 const FILES = import.meta.glob<string>('../assets/painting/nuit*.{bin,webp}', { eager: true, query: '?url', import: 'default' }); // prettier-ignore
 
@@ -41,6 +42,16 @@ const COATS = [
   coat('#16265c', '#1b1c4c', '#14384f'),
   coat('#0c0b0a'),
 ];
+
+/**
+ * Where the picture can't run behind the status bar of a phone (Android, Safari before 26; see RUNWAY), the colour of
+ * its sky does while it is on screen, the black of the site otherwise: theme-color, or the body's in Safari.
+ */
+const statusBar = (token: 'zenith' | 'bg') => {
+  const colour = getComputedStyle(document.documentElement).getPropertyValue(`--color-${token}`);
+  document.body.style.backgroundColor = colour;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+};
 
 /**
  * The home page (Hero.tsx): "> alexy" is typed, a light leaves it for the house, from where the picture is written in
@@ -107,9 +118,31 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
         end,
       );
       tl.to([actions, document.querySelector('header')], { opacity: 1, duration: 0.5 }, end + 0.45);
+      if (tall && !RUNWAY) {
+        let sky = false;
+        const follow = () => {
+          const on = scrollY < canvas.clientHeight / 2;
+          if (on === sky) return;
+          sky = on;
+          statusBar(on ? 'zenith' : 'bg');
+        };
+        // Once the top of the picture is painted, the last part to be
+        tl.call(
+          () => {
+            follow();
+            addEventListener('scroll', follow, { passive: true });
+          },
+          undefined,
+          end + 0.2,
+        );
+        stops.push(() => {
+          removeEventListener('scroll', follow);
+          statusBar('bg');
+        });
+      }
       // A scroll, a touch or a key skips to the end; so does a page that comes back scrolled down
       const skip = () => tl.progress(1);
-      if (still || !arrive || scrollY > 0) skip();
+      if (still || !arrive || scrollY > RUNWAY) skip();
       const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
       events.forEach((e) => addEventListener(e, skip, { once: true, passive: true }));
       stops.push(() => events.forEach((e) => removeEventListener(e, skip)));
@@ -125,7 +158,7 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
     let shown = -1;
     let odd = false;
     const draw = (clock: number) => {
-      const p = clamp01(scrollY / (tallness * 0.8));
+      const p = clamp01((scrollY - RUNWAY) / (tallness * 0.8));
       if (p === 1 && shown === 1 && scrollY > tallness) return;
       // Once painted, the wind and the stars are the only ones to move: every other frame is enough
       odd = !odd;

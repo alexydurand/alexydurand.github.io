@@ -119,7 +119,8 @@ export default function Scenery({ children }: { children: ReactNode }) {
   return (
     <div className="relative z-[5]">
       <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="sticky top-0 h-lvh">
+        {/* From behind the status bar of an iPhone down (RUNWAY) */}
+        <div className="sticky top-[calc(-1*var(--runway))] h-[calc(100lvh+var(--runway))]">
           <canvas ref={canvas} className="absolute inset-0 size-full" />
           <div className="scenery-shade absolute inset-0" />
         </div>

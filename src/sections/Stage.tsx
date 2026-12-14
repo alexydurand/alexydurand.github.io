@@ -172,7 +172,8 @@ export default function Stage() {
                 <p className="mt-3 max-w-[52ch] text-[clamp(1.375rem,1.2rem+0.8vw,1.875rem)] leading-snug text-pretty text-white/70">
                   {m.detail}
                 </p>
-                <div className="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                {/* Under the keys up to lg: beside them, a long name (JavaScript) sent the link to the next line */}
+                <div className="mt-16 flex flex-col items-start justify-between gap-x-6 gap-y-4 lg:flex-row lg:items-center">
                   {/* Every panel has its keys, so that each is as tall as when shown (the grid cell takes the
                       tallest; without them, the tabs moved). Walls only for the one shown */}
                   <MissionKeys tools={m.tools} walls={near && i === active} />

@@ -5,6 +5,7 @@ import Vinyl from '../components/Vinyl';
 import ChessBoard from '../components/ChessBoard';
 import Circuit from '../components/Circuit';
 import Arena from '../components/Arena';
+import Chevron from '../components/Chevron';
 import Keycap from '../components/Keycap';
 import useNear from '../hooks/useNear';
 import useMediaQuery from '../hooks/useMediaQuery';
@@ -87,12 +88,19 @@ export default function Loisirs() {
                         <span className="display text-accent ease-out-expo text-[clamp(2.75rem,7vw,6.5rem)] leading-none transition-transform duration-500 group-hover:translate-x-[2vw] motion-reduce:group-hover:translate-x-0">
                           {h.title}
                         </span>
+                        {/* On phones a bare ">", pointing down once the row is open */}
+                        <Chevron
+                          className={clsx(
+                            'ease-out-expo -mr-2 mb-1.5 transition-transform duration-500 motion-reduce:transition-none md:hidden',
+                            isOpen && 'rotate-90',
+                          )}
+                        />
                         {/* A key of the keyboard (Mes outils) in the colour of its season, turned a little: hovering
                             the row presses it */}
                         <span
                           aria-hidden
                           style={{ '--key': `var(--color-key-hobby-${h.id})` } as CSSProperties}
-                          className="pointer-events-none relative mb-2 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] [--k:3rem] transform-3d md:[--k:3.5rem]"
+                          className="pointer-events-none relative mb-2 size-(--k) shrink-0 [transform:perspective(40rem)_rotateX(28deg)] [--k:3.5rem] transform-3d max-md:hidden"
                         >
                           <Keycap
                             light

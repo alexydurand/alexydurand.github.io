@@ -60,6 +60,8 @@
    main.tsx): the home page's buttons stay above it */
 :root {
   --overlay: 0px;
+  /* How far down the page rests at its top, for the painting to run behind the status bar of an iPhone (lib/scroll.ts) */
+  --runway: 0px;
   /* How high the brushed edges of the paintings are, and the bands the sections open on (Band.tsx) */
   --edge: clamp(28px, 3.4vw, 60px);
   --band: clamp(190px, 23vw, 46svh);
@@ -68,6 +70,8 @@
 /* Keyboard keys of Mes outils (Keyboard.tsx), each tool in its brand's colour (Simple Icons, Devicon). Static:
    only read through --key, never by a class, Tailwind would leave them out otherwise */
 @theme static {
+  /* Read by lib/homePainting.ts: the top of its picture on a phone, for a status bar it can't run behind */
+  --color-zenith: #1c2c4a;
   --color-key-sqldeveloper: #e0261b;
   --color-key-powerbi: #f2c811;
   --color-key-sharepoint: #038387;
@@ -149,6 +153,8 @@ html.dark .keep-light {
 
   body {
     @apply bg-bg text-body text-ink font-sans antialiased;
+    /* The status bar of an iPhone follows it (lib/homePainting.ts) */
+    transition: background-color 0.6s;
     font-feature-settings: 'kern' 1;
     letter-spacing: -0.005em;
   }
@@ -319,7 +325,8 @@ html.dark .keep-light {
 
 /* The home page (Hero.tsx), as tall as the screen and the brushed edge of what follows */
 .home {
-  height: calc(max(100svh, 560px) + var(--edge));
+  height: calc(max(100svh, 560px) + var(--edge) + var(--runway));
+  scroll-margin-top: calc(-1 * var(--runway));
 }
 /* The name on one line, in the sky, between the bar and the mountains */
 .home-name {
@@ -327,7 +334,7 @@ html.dark .keep-light {
   margin-top: calc(33svh - 0.46 * var(--size));
   font-size: var(--size);
 }
-/* At the foot of the picture, over the head of the one who sits in the grass */
+/* At the foot of the picture: over the head of the one who sits in the grass, under him on a phone */
 .home-actions {
   bottom: calc(14svh - var(--edge) / 2);
 }
@@ -336,7 +343,7 @@ html.dark .keep-light {
     --size: 15vw;
   }
   .home-actions {
-    bottom: max(30svh, 3rem + var(--overlay));
+    bottom: calc(1.5rem + var(--overlay));
   }
 }
 

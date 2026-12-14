@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '../lib/gsap';
 import { isCoarsePointer, prefersReducedMotion } from '../lib/motion';
-import { setLenis } from '../lib/scroll';
+import { RUNWAY, setLenis } from '../lib/scroll';
 
 /** Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync. */
 export default function useSmoothScroll() {
@@ -43,6 +43,10 @@ export default function useSmoothScroll() {
     // syncTouch: on a phone too the page moves in step with the script; scrolled by Safari apart from it, what the script
     // draws from the scroll (the strokes over the home page) came a frame late
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, syncTouch: true });
+    // A finger or a fling stops where the page rests, not at 0
+    const scrollTo = lenis.scrollTo.bind(lenis);
+    lenis.scrollTo = (target, options) =>
+      scrollTo(typeof target === 'number' ? Math.max(target, RUNWAY) : target, options);
     setLenis(lenis);
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
