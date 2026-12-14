@@ -19,7 +19,8 @@ in vec2 q; in float light; out vec4 o;
 void main(){
   float d = length(q) * 8.;
   float glow = smoothstep(1.3, .4, d) + .34 * exp(-d * .62) * smoothstep(8., 5., d);
-  o = vec4(vec3(1., .95, .81) * glow * light, 0.);
+  // its alpha for a canvas that holds nothing else (Strokes.tsx); over a full one, it changes nothing
+  o = vec4(vec3(1., .95, .81), 1.) * min(1., glow * light);
 }`;
 
 /** [x, y (0 to 1 of the screen), radius (px of the canvas), when it comes (0 to 1 of `shown`)] */
@@ -60,7 +61,7 @@ export function createStars(gl: WebGL2RenderingContext) {
       gl.uniform1f(u('shown'), shown);
       gl.uniform1f(u('rest'), rest);
       gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);

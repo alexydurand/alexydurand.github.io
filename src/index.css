@@ -246,76 +246,28 @@ html.dark .keep-light {
   initial-value: 1;
 }
 
-/* Projects: a fan of cards. Each one is placed from --off, its distance to the centre (ProjectStack) */
-.stack {
-  --card-w: min(78vw, 30rem);
-  --card-h: min(118vw, 31rem, 68svh);
-  perspective: 1100px;
+/* Projects: the paintings on their wall (ProjectStack.tsx, lib/gallery.ts). --pic-w and --pic-h: the one in the middle, in
+   the shape of the screenshots of this screen (lib/shots.ts) */
+.gallery {
+  --pic-w: min(80vw, 30rem);
+  --pic-h: calc(var(--pic-w) / 1.271);
   touch-action: pan-y;
 }
-
+@media (min-width: 48rem) {
+  .gallery {
+    --pic-w: min(64vw, 40rem);
+    --pic-h: calc(var(--pic-w) / 1.86);
+  }
+}
 @media (min-width: 64rem) {
-  .stack {
-    --card-w: min(46vw, 56rem);
-    --card-h: calc(var(--card-w) * 0.66);
+  .gallery {
+    --pic-h: clamp(22rem, 56svh, 36rem);
+    --pic-w: calc(var(--pic-h) * 0.94);
   }
 }
-
-/* Not inherited: a card's place changes at every move of a drag, and an inherited variable made the browser recompute
-   the style of everything inside every card (keys included), the bulk of the lag of a drag on a phone */
-@property --off {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-@property --drag {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-@property --p {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-@property --dist {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-@property --near {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-@property --lift {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-.stack-card {
-  --p: calc(var(--off) + var(--drag));
-  --dist: max(var(--p), calc(var(--p) * -1));
-  --near: min(var(--dist), 1);
-  transform: translate3d(
-      calc(var(--p) * var(--card-w) * 0.5),
-      calc(var(--dist) * 0.75rem + var(--lift)),
-      calc(var(--dist) * -8rem)
-    )
-    rotateZ(calc(var(--p) * 11deg)) rotateX(calc(var(--near) * 10deg))
-    scale(calc(1 - var(--near) * 0.06));
-  transition: transform 0.65s var(--ease-out-expo);
-}
-
-.stack[data-dragging] .stack-card {
-  transition: none;
-}
-
-@media (hover: hover) {
-  .stack-card:hover {
-    --lift: -0.4rem;
-  }
+/* The screenshot itself, only once its painting has stopped in the middle */
+.gallery:not([data-still]) [data-picture] > picture {
+  opacity: 0;
 }
 
 /* Esports tickets (Arena.tsx): a half-round notch at each end of the tear line, cut in both halves so the
@@ -340,7 +292,8 @@ html.dark .keep-light {
 
 /* The home page (Hero.tsx), as tall as the screen and the brushed edge of what follows */
 .home {
-  height: calc(max(100svh, 560px) + var(--edge) + var(--runway));
+  --tall: calc(max(100svh, 560px) + var(--edge) + var(--runway));
+  height: var(--tall);
   scroll-margin-top: calc(-1 * var(--runway));
 }
 /* The name on one line, in the sky, between the bar and the mountains */
@@ -362,6 +315,31 @@ html.dark .keep-light {
   }
 }
 
+/* A stroke that crosses it as the page scrolls (Strokes.tsx), wider than the screen. Only its transform moves, so that
+   Safari too (26.4 on) moves it along with the scroll, off the main thread. --at: when, as in lib/cover.ts; --way: 1
+   from the left, -1 from the right */
+.stroke {
+  --high: calc(160vw * 0.192 * var(--size));
+  position: absolute;
+  left: -30vw;
+  width: 160vw;
+  max-width: none;
+  height: var(--high);
+  margin-top: calc(var(--high) / -2);
+  animation: stroke linear both;
+  animation-timeline: scroll(root);
+  animation-range: calc(var(--runway) + var(--at) * 0.8 * var(--tall))
+    calc(var(--runway) + (var(--at) + 0.2) * 0.8 * var(--tall));
+}
+@keyframes stroke {
+  from {
+    transform: rotate(-6deg) scaleX(var(--way)) translateX(-160vw);
+  }
+  to {
+    transform: rotate(-6deg) scaleX(var(--way)) translateX(0);
+  }
+}
+
 /* A strip of the page's black whose upper edge is brushed */
 .brushed {
   height: var(--edge);
@@ -369,9 +347,14 @@ html.dark .keep-light {
   mask: url('./assets/painting/bord.webp') center / max(100%, 1100px) 100% no-repeat;
 }
 
-/* The title of a section that opens on an aurora (Aurora.tsx), on one line where it fits */
+/* The head of a section that opens on an aurora (Aurora.tsx): room above, from the section before, and below, for the
+   curtains to go back to the black before the words that follow */
+.aurora-head {
+  position: relative;
+  margin: clamp(7rem, 10vw, 11rem) 0 clamp(4.5rem, 9.5vw, 10rem);
+}
+/* Its title, on one line where it fits */
 .aurora-title {
-  padding-top: clamp(7.5rem, 14vw, 13rem);
   font-size: min(clamp(3.25rem, 1rem + 8vw, 10rem), 22svh);
   line-height: 1;
   text-wrap: balance;

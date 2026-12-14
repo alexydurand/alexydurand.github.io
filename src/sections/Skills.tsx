@@ -20,15 +20,17 @@ export default function Skills() {
       ref={root}
       tabIndex={-1}
       aria-labelledby="skills-title"
-      className="relative pb-24 outline-none md:pb-36"
+      className="relative flow-root pb-24 outline-none md:pb-36"
     >
-      <Aurora view="outils" />
-      <div className="frame relative">
+      <div className="aurora-head frame">
+        <Aurora view="outils" />
         <h2 id="skills-title" className="display aurora-title">
           {skills.heading}
         </h2>
+      </div>
 
-        <div data-reveal="0" className="mt-12 md:mt-16">
+      <div className="frame relative">
+        <div data-reveal="0">
           <Keyboard />
         </div>
 

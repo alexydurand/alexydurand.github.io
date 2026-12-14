@@ -153,7 +153,7 @@ export const skills = {
       note: 'Prompting, skills / plugins, review',
     },
   },
-  // Keys of the project cards only (ProjectStack): their tools that are not on the keyboard. Without a logo
+  // Keys of the projects only (ProjectKeys): their tools that are not on the keyboard. Without a logo
   // in src/assets/keys or logos, the key shows the name
   extra: [
     { name: 'Oracle SQL Developer', logo: 'sqldeveloper' },
@@ -175,8 +175,10 @@ export const skills = {
 
 export type Project = {
   id: 'killkeny' | 'pokevaleur' | 'bomberman' | 'tournoi' | 'bdd' | 'portfolio';
+  // In the list under the paintings
+  name: string;
   title: string;
-  // On the card, above the title
+  // Under the title
   kind: 'Projet personnel' | 'Projet universitaire';
   context: string;
   // Shown as a badge next to the context
@@ -204,6 +206,7 @@ export const butLinks = {
 export const projects: Project[] = [
   {
     id: 'pokevaleur',
+    name: 'PokéValeur',
     title: 'PokéValeur : ma collection Pokémon en euros',
     kind: 'Projet personnel',
     context: 'Projet personnel · 2026',
@@ -242,6 +245,7 @@ export const projects: Project[] = [
   },
   {
     id: 'killkeny',
+    name: 'Kill Keny',
     title: 'Kill Keny : site et application',
     kind: 'Projet universitaire',
     context: 'SAE de 3e année · IUT de Blagnac · équipe de 5',
@@ -275,6 +279,7 @@ export const projects: Project[] = [
   },
   {
     id: 'bomberman',
+    name: 'Bomberman',
     title: 'Bomberman 3D sous Godot',
     kind: 'Projet universitaire',
     context: 'TP de 3e année · IUT de Blagnac · équipe de 4',
@@ -304,6 +309,7 @@ export const projects: Project[] = [
   },
   {
     id: 'tournoi',
+    name: 'Tournois e-sport',
     title: 'Gestion de tournois e-sport',
     kind: 'Projet universitaire',
     context: 'Projet universitaire · IUT de Blagnac',
@@ -328,6 +334,7 @@ export const projects: Project[] = [
   },
   {
     id: 'bdd',
+    name: 'Base de données',
     title: 'Base de données relationnelle',
     kind: 'Projet universitaire',
     context: 'Projet universitaire · IUT de Blagnac',
@@ -351,6 +358,7 @@ export const projects: Project[] = [
   },
   {
     id: 'portfolio',
+    name: 'Ce portfolio',
     title: 'Ce portfolio, en vibe coding',
     kind: 'Projet personnel',
     context: 'Projet personnel · 2026',
@@ -695,10 +703,8 @@ export const ui = {
   intro: 'Présentation',
   projects: 'Mes projets',
   github: 'Mon GitHub',
-  seeProject: 'Voir le détail :',
+  seeProject: 'Voir le détail',
   project: 'Projet',
-  prevProject: 'Projet précédent',
-  nextProject: 'Projet suivant',
   closeProject: 'Fermer le détail du projet',
   toProjects: 'Ces outils, je les ai mis en pratique dans mes projets',
   orangeLogo: 'Logo Orange',

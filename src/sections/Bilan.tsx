@@ -77,10 +77,10 @@ export default function Bilan() {
       ref={root}
       tabIndex={-1}
       aria-labelledby="bilan-title"
-      className="text-ink relative pb-16 outline-none"
+      className="text-ink relative flow-root pb-16 outline-none"
     >
-      <Aurora view="bilan" />
-      <div className="frame relative">
+      <div className="aurora-head frame">
+        <Aurora view="bilan" />
         <h2 id="bilan-title" className="display aurora-title">
           {bilan.heading}
         </h2>
@@ -90,7 +90,7 @@ export default function Bilan() {
         id="bilan-keys"
         tabIndex={-1}
         data-reveal="2"
-        className="frame mt-20 grid items-center gap-8 outline-none lg:grid-cols-12 lg:gap-6"
+        className="frame grid items-center gap-8 outline-none lg:grid-cols-12 lg:gap-6"
       >
         <div className="flex justify-center py-4 perspective-[1600px] lg:col-span-5 lg:py-10">
           <div

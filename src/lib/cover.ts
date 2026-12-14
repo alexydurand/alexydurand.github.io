@@ -11,14 +11,15 @@ const FLIGHT = 0.09;
 
 /**
  * Broad strokes that paint the picture over from its foot up as the page scrolls, coat after coat, and come off as it
- * scrolls back; on the last coat, the black, stars that shine now and then, over the words that follow.
+ * scrolls back; on the last coat, the black, stars that shine now and then, over the words that follow. Without coats, the
+ * stars alone: on a phone the strokes are images (Strokes.tsx).
  */
 export function createCover(canvas: HTMLCanvasElement, coats: Colour[][]) {
   const gl = canvas.getContext('webgl2', { antialias: false })!;
   const { p, u } = compile(gl, STROKE_VERT, STROKE_FRAG);
   const buffer = gl.createBuffer();
   const solid = coats.length - 1;
-  const last = coats[solid][0];
+  const last = coats[solid]?.[0] ?? [0, 0, 0];
   const vao = gl.createVertexArray();
   const stars = createStars(gl);
   let count = 0;
@@ -101,7 +102,7 @@ export function createCover(canvas: HTMLCanvasElement, coats: Colour[][]) {
     resize,
     draw(progress: number, clock: number) {
       // No hole left between the hairs at the end: the last coat's colour fills in underneath
-      const full = Math.min(1, Math.max(0, (progress - 0.88) / 0.1));
+      const full = count && Math.min(1, Math.max(0, (progress - 0.88) / 0.1));
       gl.clearColor(last[0] * full, last[1] * full, last[2] * full, full);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (progress <= 0) return;

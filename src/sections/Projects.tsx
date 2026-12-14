@@ -8,10 +8,10 @@ export default function Projects() {
       id="projets"
       tabIndex={-1}
       aria-labelledby="projets-title"
-      className="relative pb-12 outline-none md:pb-16"
+      className="relative flow-root pb-12 outline-none md:pb-16"
     >
-      <Aurora view="projets" />
-      <div className="frame relative">
+      <div className="aurora-head frame">
+        <Aurora view="projets" />
         <div className="flex flex-col items-start gap-2 md:flex-row md:items-end md:justify-between md:gap-6">
           <h2 id="projets-title" className="display aurora-title">
             {ui.projects}
@@ -30,9 +30,7 @@ export default function Projects() {
           </a>
         </div>
       </div>
-      <div className="mt-8 md:mt-12">
-        <ProjectStack />
-      </div>
+      <ProjectStack />
     </section>
   );
 }

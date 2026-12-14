@@ -1,8 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { hero, person } from '../data/content';
+import Strokes from '../components/Strokes';
 import useMediaQuery from '../hooks/useMediaQuery';
 import { paintHome } from '../lib/homePainting';
+import { prefersReducedMotion } from '../lib/motion';
 import { rest, RUNWAY, scrollToHash, settle } from '../lib/scroll';
+
+// Whether the browser can move the strokes by itself as the page scrolls (Strokes.tsx)
+const TIMELINE = CSS.supports('animation-timeline: scroll()') && !prefersReducedMotion();
 
 /**
  * The home page: a landscape at night in oil (lib/homePainting.ts), the name in its sky. Taller than the screen by
@@ -14,17 +19,19 @@ export default function Hero() {
   const arrived = useRef(false);
   // A phone held upright has its own picture; wider than that, the landscape one is cropped on its sides
   const tall = useMediaQuery('(max-aspect-ratio: 7/10)');
+  const light = tall && TIMELINE;
 
   // Before the first paint, so that nothing shows in its final place for a frame
   useLayoutEffect(() => {
     rest();
-    const stop = paintHome(root.current!, tall, !arrived.current && window.scrollY <= RUNWAY);
+    const arrive = !arrived.current && window.scrollY <= RUNWAY;
+    const stop = paintHome(root.current!, { tall, light, arrive });
     const timer = setTimeout(() => (arrived.current = true), 1000);
     return () => {
       clearTimeout(timer);
       stop();
     };
-  }, [tall]);
+  }, [tall, light]);
 
   useEffect(() => {
     if (!RUNWAY) return;
@@ -114,6 +121,7 @@ export default function Hero() {
           </a>
         </div>
       </div>
+      {light && <Strokes />}
       <canvas
         key={`cover-${tall}`}
         data-home="cover"

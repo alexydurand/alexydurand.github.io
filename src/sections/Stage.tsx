@@ -30,17 +30,19 @@ export default function Stage() {
       tabIndex={-1}
       aria-labelledby="stage-title"
       data-theme="dark"
-      className="relative pb-12 text-white outline-none md:pb-16"
+      className="relative flow-root pb-12 text-white outline-none md:pb-16"
     >
-      <Aurora view="stage" />
-      <div className="frame relative">
+      <div className="aurora-head frame">
+        <Aurora view="stage" />
         <h2 id="stage-title" className="display aurora-title">
           <span>
             {stage.heading[0]} <span className="text-orange">{stage.heading[1]}</span>
           </span>
         </h2>
+      </div>
 
-        <div className="mt-16 grid items-start gap-x-6 gap-y-12 md:mt-20 md:grid-cols-12">
+      <div className="frame relative">
+        <div className="grid items-start gap-x-6 gap-y-12 md:grid-cols-12">
           <div className="grows-in aspect-square w-full md:col-span-5 md:ml-[3vw]">
             <img
               src={orangeLogo}

@@ -11,8 +11,10 @@ const FILES = import.meta.glob<string>('../assets/painting/nuit*.{bin,webp}', { 
 const noise = (u: number, v: number) =>
   Math.sin(u * 17 + v * 9) * 0.5 + Math.sin(u * 7 - v * 23) * 0.5;
 
-// The word rests a moment once typed (s)
-const PROMPT = 0.2;
+// The ">" alone for a moment, then a letter at a time; the word rests once typed, long enough to be read (s)
+const ALONE = 0.6;
+const LETTER = 0.12;
+const PROMPT = 0.45;
 // How long the picture takes to be painted, and one stroke (s)
 const TIME = 2.6;
 const FLIGHT = 0.3;
@@ -57,9 +59,13 @@ const statusBar = (token: 'zenith' | 'bg') => {
 /**
  * The home page (Hero.tsx): "> alexy" is typed, a light leaves it for the house, from where the picture is written in
  * letters, then painted; then the name, the buttons and the bar show. Nothing is pinned: as the page scrolls, strokes climb over the picture faster than it leaves.
- * `arrive`: play the arrival; otherwise all is there at once. Returns what stops it.
+ * `arrive`: play the arrival; otherwise all is there at once. `light`: the strokes are images (Strokes.tsx), only the stars
+ * are drawn, and the picture holds still as the page moves, to leave the phone to the scroll. Returns what stops it.
  */
-export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
+export function paintHome(
+  root: HTMLElement,
+  { tall, light, arrive }: { tall: boolean; light: boolean; arrive: boolean },
+) {
   const $ = <T extends HTMLElement>(name: string) =>
     root.querySelector<T>(`[data-home="${name}"]`)!;
   const [canvas, over] = [$<HTMLCanvasElement>('canvas'), $<HTMLCanvasElement>('cover')];
@@ -73,9 +79,9 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
   const typing = gsap.timeline();
   const ctx = gsap.context(() => {
     gsap.set([...words, actions, document.querySelector('header')], { opacity: 0 });
-    // At once, a letter every 60 ms, while the picture loads
+    // While the picture loads
     [...'alexy'].forEach((_, i) =>
-      typing.set(typed, { textContent: 'alexy'.slice(0, i + 1) }, 0.1 + i * 0.06),
+      typing.set(typed, { textContent: 'alexy'.slice(0, i + 1) }, ALONE + i * LETTER),
     );
   });
   if (still || !arrive) typing.progress(1);
@@ -88,7 +94,7 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
       typing,
     ]);
     if (gone) return;
-    const cover = still ? null : createCover(over, COATS);
+    const cover = still ? null : createCover(over, light ? [] : COATS);
     // Drawn once, then wiped, while the word is typed: the first time is slow, and it came with the first scroll
     cover?.draw(0.5, 0);
     cover?.draw(0, 0);
@@ -147,9 +153,11 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
       // A scroll, a touch or a key skips to the end; so does a page that comes back scrolled down
       const skip = () => tl.progress(1);
       if (still || !arrive || scrollY > RUNWAY) skip();
+      // Every stroke left laid in one go held the first scroll up on a phone: there it only hurries
+      const hurry = light ? () => tl.timeScale(5) : skip;
       const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-      events.forEach((e) => addEventListener(e, skip, { once: true, passive: true }));
-      stops.push(() => events.forEach((e) => removeEventListener(e, skip)));
+      events.forEach((e) => addEventListener(e, hurry, { once: true, passive: true }));
+      stops.push(() => events.forEach((e) => removeEventListener(e, hurry)));
     });
 
     const look = (e: PointerEvent) => {
@@ -160,17 +168,21 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
 
     let tallness = 1;
     let shown = -1;
-    const draw = (clock: number) => {
+    // Its own time, which stops with it
+    let clock = 0;
+    const draw = (_: number, delta: number) => {
       const p = clamp01((scrollY - RUNWAY) / (tallness * 0.8));
+      const moving = p !== shown;
+      clock += Math.min(delta, 50) / 1000;
       // Its stars come from a quarter of the way on
       if (cover && (p !== shown || p > 0.26)) cover.draw(p, clock);
       if (cover && p !== shown) {
-        dusk.style.opacity = String(clamp01(p / 0.4) * 0.8);
+        if (!light) dusk.style.opacity = String(clamp01(p / 0.4) * 0.8);
         // Under the strokes
         actions.inert = p > 0.4;
       }
       shown = p;
-      if (p === 1) return;
+      if (p === 1 || (light && moving && state.t >= TIME + FLIGHT)) return;
       state.cursor.forEach((at, i) => (state.cursor[i] += (aim[i] - at) * 0.08));
       painting.draw(state.t, clock, { ...state, seed: house, shine: still ? 0 : state.shine });
     };
@@ -179,7 +191,7 @@ export function paintHome(root: HTMLElement, tall: boolean, arrive: boolean) {
       shown = -1;
       painting.resize();
       cover?.resize();
-      if (still) draw(0);
+      if (still) draw(0, 0);
     });
     resized.observe(canvas);
     // Nothing is drawn, or even asked, once it is out of sight
