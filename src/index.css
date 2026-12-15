@@ -50,7 +50,7 @@
   --spacing-section: clamp(6rem, 3rem + 10vw, 13rem);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  /* A key coming back up: expo jumped most of the way in one frame then crept, it rose in two steps */
+  /* Softer than expo, which jumps most of the way in one frame then creeps */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
@@ -65,44 +65,10 @@
   --edge: clamp(28px, 3.4vw, 60px);
 }
 
-/* Keys of the tools (Keycap.tsx: projects, stage, bilan), each in its brand's colour (Simple Icons, Devicon). Static:
-   only read through --key, never by a class, Tailwind would leave them out otherwise */
+/* Static: read by lib/homePainting.ts, never by a class, Tailwind would leave it out otherwise */
 @theme static {
-  /* Read by lib/homePainting.ts: the top of its picture on a phone, for a status bar it can't run behind */
+  /* The top of the home page's picture on a phone, for a status bar it can't run behind */
   --color-zenith: #1c2c4a;
-  --color-key-sqldeveloper: #e0261b;
-  --color-key-powerbi: #f2c811;
-  --color-key-sharepoint: #038387;
-  --color-key-neo4j: #4581c3;
-  --color-key-html5: #e34f26;
-  --color-key-css3: #1572b6;
-  --color-key-javascript: #f7df1e;
-  --color-key-php: #777bb4;
-  --color-key-react: #61dafb;
-  --color-key-vue: #41b883;
-  --color-key-nodejs: #5fa04e;
-  --color-key-express: #2e2b27;
-  --color-key-java: #e76f00;
-  --color-key-python: #3776ab;
-  --color-key-godot: #478cbf;
-  --color-key-powerapps: #742774;
-  --color-key-powerautomate: #0066ff;
-  --color-key-git: #f05032;
-  --color-key-claude: #d97757;
-  --color-key-typescript: #3178c6;
-  /* Tools of the project cards only (skills.extra in content.ts). On the black of a card, a grey light enough for
-     its sides to show */
-  --color-key-sql: #55585f;
-  --color-key-pinia: #ffd859;
-  --color-key-mariadb: #1c6a85;
-  --color-key-wordpress: #21759b;
-  --color-key-supabase: #3ecf8e;
-  --color-key-githubactions: #2088ff;
-  --color-key-tesseract: #55585f;
-  --color-key-gdscript: #478cbf;
-  --color-key-tailwindcss: #06b6d4;
-  --color-key-threedotjs: #55585f;
-  --color-key-gsap: #0ae448;
 }
 
 /* The dark page. The fixed tokens (coal, paper, aurora, night, orange, code-*) keep their colour */
@@ -231,19 +197,11 @@ html.dark .keep-light {
   animation: menu-rise 0.7s var(--ease-out-expo) both;
 }
 
-/* Boards of keys (Keycap.tsx), tilted back (--tilt) and turned (--turn). What stands on them is drawn in the plane of the
-   board, moved --dx and --dy of its height, where the eye sees it from this angle: a single layer to move for the whole
-   board, when true 3D took eight a key, more than three hundred on the page, sorted again at every frame */
+/* What the keys stand on (Board.tsx): black plastic, its edge catching a little light */
 .key-board {
-  --dx: calc(tan(var(--tilt)) * sin(var(--turn)));
-  --dy: calc(tan(var(--tilt)) * cos(var(--turn)) * -1);
-  transform: rotateX(var(--tilt)) rotateZ(calc(var(--turn) * -1));
-}
-/* How high a key stands, 1 at rest */
-@property --rise {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
+  --board-side: color-mix(in oklab, var(--color-surface), var(--color-coal) 55%);
+  --board-edge: rgb(255 255 255 / 0.05);
+  background: color-mix(in oklab, var(--color-surface), var(--color-coal) 25%);
 }
 
 /* Projects: the paintings on their wall (ProjectStack.tsx, lib/gallery.ts). --pic-w and --pic-h: the one in the middle, in

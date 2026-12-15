@@ -1,15 +1,10 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { bilan, type BilanProof } from '../data/content';
 import Aurora from '../components/Aurora';
-import Keycap from '../components/Keycap';
+import Board, { Cap } from '../components/Board';
 import useReveal from '../hooks/useReveal';
+import { layout } from '../lib/board';
 import clsx from '../lib/clsx';
 import { scrollToHash } from '../lib/scroll';
 
@@ -23,6 +18,9 @@ const COLORS: [string, boolean][] = [
   ['powerapps', false],
   ['sqldeveloper', false],
 ];
+// The long keys one above the other, the one in front last (nothing shades its front)
+const DARK = SKILLS.map((_, i) => (i === SKILLS.length - 1 ? 'dark-last' : 'dark'));
+const PLACE = layout('bilan', DARK, 4.6);
 const MOVE: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
 // A project opens right here, out of its link (ProjectStack listens); the stage is a section further down
@@ -92,23 +90,16 @@ export default function Bilan() {
         data-reveal="2"
         className="frame grid items-center gap-8 outline-none lg:grid-cols-12 lg:gap-6"
       >
-        <div className="flex justify-center py-4 perspective-[1600px] lg:col-span-5 lg:py-10">
-          <div
+        <div className="flex justify-center py-4 lg:col-span-5 lg:py-10">
+          {/* Barely turned (scene/keys.json): the pointer leaving a key sideways for its story must not cross another key */}
+          <Board
+            board="bilan"
+            place={PLACE}
             role="tablist"
             aria-orientation="vertical"
             aria-labelledby="bilan-title"
             onKeyDown={onKeyDown}
-            style={
-              {
-                '--k': 'clamp(2.75rem, 1.6rem + 2.6vw, 4.25rem)',
-                // Less light on these long keys than on the tools' ones
-                '--shine': 0.12,
-                // Barely turned: the pointer leaving a key sideways for its story must not cross another key
-                '--tilt': '36deg',
-                '--turn': '8deg',
-              } as CSSProperties
-            }
-            className="key-board bg-surface grid gap-[calc(var(--k)*0.16)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] text-[calc(var(--k)*0.36)] shadow-[0_2rem_4rem_rgb(0_0_0/0.6)]"
+            className="text-[clamp(3rem,1.7rem+2.7vw,4.5rem)]"
           >
             {SKILLS.map((s, i) => (
               <button
@@ -123,25 +114,22 @@ export default function Bilan() {
                 aria-controls={`bilan-panel-${i}`}
                 tabIndex={i === active ? 0 : -1}
                 // On a move, not on enter: a key scrolled under a still pointer (show-skill) must not take over
-                onPointerMove={() => setActive(i)}
+                onPointerMove={() => i !== active && flushSync(() => setActive(i))}
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
-                style={
-                  {
-                    '--key':
-                      i === active ? `var(--color-key-${COLORS[i][0]})` : 'var(--color-surface-2)',
-                  } as CSSProperties
-                }
-                className="group pointer-events-none relative h-(--k) w-[calc(var(--k)*4.6)] cursor-pointer"
+                style={PLACE.spots[i]}
+                className="group pointer-events-none absolute cursor-pointer focus-visible:outline-none"
               >
-                <Keycap
+                <Cap
+                  board="bilan"
+                  name={i === active ? COLORS[i][0] : DARK[i]}
                   label={s.name}
-                  light={i === active && COLORS[i][1]}
+                  dark={i === active && COLORS[i][1]}
                   pressed={i === active}
                 />
               </button>
             ))}
-          </div>
+          </Board>
         </div>
 
         <div className="grid lg:col-span-7">

@@ -1,0 +1,130 @@
+{
+  "height": 0.62,
+  "colors": {
+    "sqldeveloper": "#e0261b",
+    "powerbi": "#f5bd00",
+    "sharepoint": "#028a8f",
+    "neo4j": "#3a7ccb",
+    "html5": "#ea4420",
+    "css3": "#1470c0",
+    "javascript": "#f7d60a",
+    "typescript": "#2a72cc",
+    "php": "#6f70bd",
+    "react": "#2fc9ee",
+    "vue": "#2fb377",
+    "nodejs": "#4a9a38",
+    "express": "#1d1c1b",
+    "java": "#ee6a00",
+    "python": "#2f70ab",
+    "godot": "#3d8ac6",
+    "powerapps": "#7a2080",
+    "powerautomate": "#0a5cff",
+    "git": "#f0452a",
+    "claude": "#de6f4c",
+    "supabase": "#2bb37c",
+    "githubactions": "#1f7df0",
+    "mariadb": "#1a6680",
+    "wordpress": "#1f6f94",
+    "tailwindcss": "#06a4c4",
+    "threedotjs": "#474a52",
+    "gsap": "#14cf45",
+    "sql": "#474a52",
+    "tesseract": "#474a52",
+    "pinia": "#f7c82e",
+    "gdscript": "#3d8ac6",
+    "dark": "#2b2927",
+    "dark-last": "#2b2927"
+  },
+  "darkLogo": ["powerbi", "javascript", "gsap"],
+  "noLogo": ["sql", "tesseract", "pinia", "gdscript", "dark", "dark-last"],
+  "boards": {
+    "tools": {
+      "turn": 24,
+      "tilt": 38,
+      "em": 200,
+      "keys": [
+        "sqldeveloper",
+        "powerbi",
+        "sharepoint",
+        "neo4j",
+        "html5",
+        "css3",
+        "javascript",
+        "typescript",
+        "php",
+        "react",
+        "vue",
+        "nodejs",
+        "express",
+        "java",
+        "python",
+        "godot",
+        "powerapps",
+        "powerautomate",
+        "git",
+        "claude"
+      ]
+    },
+    "stage": {
+      "turn": 24,
+      "tilt": 38,
+      "em": 160,
+      "keys": [
+        "powerapps",
+        "sharepoint",
+        "powerautomate",
+        "powerbi",
+        "html5",
+        "css3",
+        "javascript",
+        "react",
+        "nodejs",
+        "express"
+      ]
+    },
+    "projects": {
+      "turn": 5,
+      "tilt": 34,
+      "em": 140,
+      "keys": [
+        "react",
+        "typescript",
+        "supabase",
+        "githubactions",
+        "claude",
+        "vue",
+        "nodejs",
+        "express",
+        "mariadb",
+        "wordpress",
+        "git",
+        "godot",
+        "java",
+        "sqldeveloper",
+        "sql",
+        "tailwindcss",
+        "threedotjs",
+        "gsap"
+      ],
+      "wide": { "2": ["tesseract", "pinia", "gdscript"] }
+    },
+    "bilan": {
+      "row": 1.34,
+      "turn": 8,
+      "tilt": 36,
+      "em": 140,
+      "wide": {
+        "4.6": [
+          "typescript",
+          "powerbi",
+          "sharepoint",
+          "java",
+          "powerapps",
+          "sqldeveloper",
+          "dark",
+          "dark-last"
+        ]
+      }
+    }
+  }
+}

@@ -153,8 +153,8 @@ export const skills = {
       note: 'Prompting, skills / plugins, review',
     },
   },
-  // Keys of the projects only (ProjectKeys): their tools that are not on the keyboard. Without a logo
-  // in src/assets/keys or logos, the key shows the name
+  // Keys of the projects only (ProjectKeys): their tools that are not on the keyboard. `logo`: the key's name in
+  // scene/keys.json, where those without a logo are listed (the key then shows the tool's name)
   extra: [
     { name: 'Oracle SQL Developer', logo: 'sqldeveloper' },
     { name: 'SQL', logo: 'sql' },

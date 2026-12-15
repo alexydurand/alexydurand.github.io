@@ -1,14 +1,7 @@
-import { useState, type CSSProperties } from 'react';
-import { skills } from '../data/content';
-import Keycap from './Keycap';
-
-// Each tool's key, as on the keyboard of Mes outils
-const KEYS = new Map(
-  [...skills.groups.flatMap((g) => g.items), skills.vibe.tool, ...skills.extra].map((t) => [
-    t.name,
-    t.logo,
-  ]),
-);
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { layout, TOOL_KEYS } from '../lib/board';
+import Board, { Cap } from './Board';
 
 /**
  * A mission's tools as the keys of Mes outils, on a board turned the same way. The key reached by the pointer (or
@@ -16,35 +9,34 @@ const KEYS = new Map(
  */
 export default function MissionKeys({ tools }: { tools: string[] }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const keys = tools.filter((t) => KEYS.has(t));
+  const keys = tools.flatMap((name) => {
+    const logo = TOOL_KEYS.get(name);
+    return logo ? [{ name, logo }] : [];
+  });
+  const place = layout(
+    'stage',
+    keys.map((k) => k.logo),
+    keys.length,
+  );
 
   return (
-    <div className="flex items-center gap-6 perspective-[1600px]">
-      <div
-        style={
-          {
-            '--k': 'clamp(3.25rem, 2rem + 2.4vw, 4.5rem)',
-            gridTemplateColumns: `repeat(${keys.length}, var(--k))`,
-            '--tilt': '38deg',
-            '--turn': '24deg',
-          } as CSSProperties
-        }
-        className="key-board bg-surface grid shrink-0 gap-[calc(var(--k)*0.1)] rounded-[calc(var(--k)*0.32)] p-[calc(var(--k)*0.2)] shadow-[0_2rem_4rem_rgb(0_0_0/0.6)]"
-      >
-        {keys.map((t) => (
+    <div className="flex items-center gap-6">
+      <Board board="stage" place={place} className="text-[clamp(3.4rem,2.1rem+2.5vw,4.75rem)]">
+        {keys.map(({ name, logo }, i) => (
           <button
-            key={t}
+            key={name}
             type="button"
-            aria-label={t}
-            onPointerEnter={() => setPicked(t)}
-            onFocus={() => setPicked(t)}
-            onPointerDown={() => setPicked(t)}
-            className="group pointer-events-none relative size-(--k) cursor-pointer"
+            aria-label={name}
+            onPointerEnter={() => flushSync(() => setPicked(name))}
+            onFocus={() => setPicked(name)}
+            onPointerDown={() => setPicked(name)}
+            style={place.spots[i]}
+            className="group pointer-events-none absolute cursor-pointer focus-visible:outline-none"
           >
-            <Keycap logo={KEYS.get(t)} pressed={picked === t} />
+            <Cap board="stage" name={logo} pressed={picked === name} />
           </button>
         ))}
-      </div>
+      </Board>
       {picked && (
         <p
           key={picked}
