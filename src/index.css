@@ -65,7 +65,7 @@
   --edge: clamp(28px, 3.4vw, 60px);
 }
 
-/* Keyboard keys of Mes outils (Keyboard.tsx), each tool in its brand's colour (Simple Icons, Devicon). Static:
+/* Keys of the tools (Keycap.tsx: projects, stage, bilan), each in its brand's colour (Simple Icons, Devicon). Static:
    only read through --key, never by a class, Tailwind would leave them out otherwise */
 @theme static {
   /* Read by lib/homePainting.ts: the top of its picture on a phone, for a status bar it can't run behind */
