@@ -5,8 +5,9 @@ import { prefersReducedMotion } from './motion';
 const DOT = 2;
 const GAP = 12;
 const MARCH = 20;
-// The plane follows the route in this long (ms)
-const LAP = 18000;
+// The plane follows the route in this long, then stays away before it sets off again (ms)
+const LAP = 20000;
+const AWAY = 4000;
 
 /**
  * Draws a dotted route marching along `d` (an SVG path, px) on the canvas, in its text colour, and flies the plane along
@@ -34,12 +35,13 @@ export function fly(canvas: HTMLCanvasElement, plane: SVGSVGElement | null, d: s
   if (prefersReducedMotion()) return;
   gsap.ticker.add(draw);
   plane?.style.setProperty('offset-path', `path("${d}")`);
+  const round = LAP + AWAY;
   const flight = plane?.animate(
-    { offsetDistance: ['0%', '100%'] },
-    { duration: LAP, iterations: Infinity },
+    { offsetDistance: ['0%', '100%', '100%'], offset: [0, LAP / round, 1] },
+    { duration: round, iterations: Infinity },
   );
   // Where it would be by now, when the collage comes back or the screen turns
-  if (flight) flight.currentTime = performance.now() % LAP;
+  if (flight) flight.currentTime = performance.now() % round;
   return () => {
     gsap.ticker.remove(draw);
     flight?.cancel();

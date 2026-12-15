@@ -63,10 +63,11 @@ const SLOTS: Slot[] = [
   },
 ];
 
-// A flight route wandering through the empty margins of the collage (vw, svh from the centre), behind
-// the pictures, ending on Hong Kong.
+// A flight route wandering through the empty margins of the collage (vw, svh from the centre), behind the pictures: from
+// one city to the next, up out of Shenzhen to Hong Kong, then back over Paris and out on the left. It starts and ends off
+// screen, where the plane waits before its next round.
 const ROUTE: [number, number][] = [
-  [-56, 44],
+  [-57, 46],
   [-41, 32],
   [-45, -8],
   [-37, -36],
@@ -78,27 +79,38 @@ const ROUTE: [number, number][] = [
   [46, -2],
   [30, 9],
   [42, 36],
-  [16, 44],
-  [-2, 29.5],
-  [-24, 26],
-  [-14, 14],
-  [0, 1],
+  [18, 45],
+  [1, 36],
+  [-3, 27],
+  [0, 16],
+  [3, 5],
+  [-4, -3],
+  [-16, -3],
+  [-28, 2],
+  [-42, 12],
+  [-57, 14],
 ];
 // On phones the pictures fill the screen: the route snakes through the gaps between their rows instead
 const ROUTE_MOBILE: [number, number][] = [
-  [-56, 46],
-  [-20, 44],
-  [30, 44],
-  [48, 28],
-  [25, 16.5],
-  [-15, 16.5],
-  [-48, 2],
-  [-40, -43],
-  [0, -45],
-  [40, -43],
-  [48, -25],
-  [25, -17],
-  [16, -1],
+  [-59, -12],
+  [-38, -17.5],
+  [-17, -30],
+  [0, -43],
+  [34, -44],
+  [48, -28],
+  [34, -17.5],
+  [47, -2],
+  [42, 16],
+  [26, 29],
+  [10, 43],
+  [-18, 44],
+  [-28, 31],
+  [-14, 17],
+  [12, 9],
+  [14, -3],
+  [-8, -5],
+  [-31, 3],
+  [-59, 9],
 ];
 
 /** Smooth path through the points (Catmull-Rom), in pixels of a W × H box. */
