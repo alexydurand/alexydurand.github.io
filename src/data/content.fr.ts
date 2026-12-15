@@ -175,15 +175,15 @@ export const skills = {
 
 export type Project = {
   id: 'killkeny' | 'pokevaleur' | 'bomberman' | 'tournoi' | 'bdd' | 'portfolio';
-  // In the list under the paintings
+  // In its painting
   name: string;
   title: string;
-  // Under the title
-  kind: 'Projet personnel' | 'Projet universitaire';
   context: string;
   // Shown as a badge next to the context
   status?: string;
   stack: string[];
+  // In place of the summary where there is little room (a phone)
+  short: string;
   summary: string;
   did: string[];
   // What this project shows of each BUT skill it touched, in my own words (never the wording of the programme)
@@ -208,10 +208,10 @@ export const projects: Project[] = [
     id: 'pokevaleur',
     name: 'PokéValeur',
     title: 'PokéValeur : ma collection Pokémon en euros',
-    kind: 'Projet personnel',
     context: 'Projet personnel · 2026',
     status: 'V1 en ligne',
     stack: ['React', 'TypeScript', 'Supabase', 'GitHub Actions', 'Tesseract.js', 'Claude Code'],
+    short: 'La valeur de ma collection de cartes, recalculée chaque nuit.',
     summary:
       'Une application installable (PWA) qui estime chaque jour la valeur de ma collection : cartes françaises, anglaises et japonaises, produits scellés et cartes gradées. Aucune application ne couvrait tout cela sans abonnement, alors je l’ai créée avec Claude Code, pour 0 € par mois.',
     did: [
@@ -247,10 +247,10 @@ export const projects: Project[] = [
     id: 'killkeny',
     name: 'Kill Keny',
     title: 'Kill Keny : site et application',
-    kind: 'Projet universitaire',
     context: 'SAE de 3e année · IUT de Blagnac · équipe de 5',
     status: 'En cours',
     stack: ['Vue', 'Pinia', 'Node.js', 'Express', 'MariaDB', 'WordPress', 'Git'],
+    short: 'L’agenda, les setlists et les contrats d’un vrai groupe de reprises.',
     summary:
       'Pour Kill Keny, un vrai groupe de reprises, nous réalisons un site vitrine WordPress et une application web installable (PWA) qui centralisera agenda, setlists, contrats et matériel. Je travaille surtout sur l’application : front en Vue, back en Express.',
     did: [
@@ -281,9 +281,9 @@ export const projects: Project[] = [
     id: 'bomberman',
     name: 'Bomberman',
     title: 'Bomberman 3D sous Godot',
-    kind: 'Projet universitaire',
     context: 'TP de 3e année · IUT de Blagnac · équipe de 4',
     stack: ['Godot', 'GDScript', 'Git'],
+    short: 'Bombes, murs et ennemis en 3D. Ma part : la boucle de jeu.',
     summary:
       'En cinq séances, nous avons refait le principe de Bomberman en 3D : bombes qui explosent en croix, murs destructibles, ennemis autonomes et bonus. Chacun avait son domaine, réparti en user stories. Le mien : la boucle de jeu, des vies du joueur à la fin de partie.',
     did: [
@@ -311,9 +311,9 @@ export const projects: Project[] = [
     id: 'tournoi',
     name: 'Tournois e-sport',
     title: 'Gestion de tournois e-sport',
-    kind: 'Projet universitaire',
     context: 'Projet universitaire · IUT de Blagnac',
     stack: ['Java'],
+    short: 'Des tournois e-sport gérés dans une application Java.',
     summary:
       'Une application en Java pour gérer des tournois e-sport, avec une interface graphique.',
     did: [
@@ -336,9 +336,9 @@ export const projects: Project[] = [
     id: 'bdd',
     name: 'Base de données',
     title: 'Base de données relationnelle',
-    kind: 'Projet universitaire',
     context: 'Projet universitaire · IUT de Blagnac',
     stack: ['Oracle SQL Developer', 'SQL'],
+    short: 'D’un cahier des charges à des requêtes SQL sous Oracle.',
     summary: 'Une base de données conçue à partir d’un cahier des charges, puis interrogée en SQL.',
     did: [
       'Lecture du cahier des charges et modélisation des données.',
@@ -360,9 +360,9 @@ export const projects: Project[] = [
     id: 'portfolio',
     name: 'Ce portfolio',
     title: 'Ce portfolio, en vibe coding',
-    kind: 'Projet personnel',
     context: 'Projet personnel · 2026',
     stack: ['Claude Code', 'React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'GSAP'],
+    short: 'Le site que vous parcourez, construit avec Claude Code.',
     summary: 'Le site que vous parcourez : je l’ai construit avec Claude Code.',
     did: [
       'Des prompts détaillés : contenu, ordre des sections, effets voulus, références de design à suivre.',
@@ -704,7 +704,8 @@ export const ui = {
   projects: 'Mes projets',
   github: 'Mon GitHub',
   seeProject: 'Voir le détail',
-  project: 'Projet',
+  allProjects: 'Tout voir',
+  nextProject: 'Suivant',
   closeProject: 'Fermer le détail du projet',
   toProjects: 'Ces outils, je les ai mis en pratique dans mes projets',
   orangeLogo: 'Logo Orange',

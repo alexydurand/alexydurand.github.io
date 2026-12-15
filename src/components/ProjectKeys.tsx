@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { projects } from '../data/content';
-import useMediaQuery from '../hooks/useMediaQuery';
 import { layout, steps, TOOL_KEYS } from '../lib/board';
 import Board, { Cap } from './Board';
 
@@ -18,27 +17,25 @@ if (import.meta.env.DEV) {
  */
 export default function ProjectKeys({ stack }: { stack: string[] }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const md = useMediaQuery('(min-width: 48rem)');
   const keys = stack.map((name) => ({ name, logo: TOOL_KEYS.get(name) ?? '' }));
   const logos = keys.map((k) => k.logo);
-  // All on one row beside the title, 5 steps a row on a phone. No wider than its keys: one key gets a board of one
-  const all = steps('projects', logos);
-  const place = layout('projects', logos, md ? all : Math.min(all, 5));
+  // All on one row. No wider than its keys: one key gets a board of one
+  const place = layout('projects', logos, steps('projects', logos));
 
   return (
-    <div aria-hidden className="justify-self-start md:justify-self-end">
+    <div aria-hidden>
       {/* The name takes no room: wider than the board, it pushed it aside, and the key slid from under the pointer */}
       <p className="text-muted relative mb-3 h-[1.5em]">
         {picked && (
           <span
             key={picked}
-            className="absolute left-0 whitespace-nowrap motion-safe:animate-[menu-rise_0.4s_var(--ease-out-expo)] md:right-0 md:left-auto"
+            className="absolute left-0 whitespace-nowrap motion-safe:animate-[menu-rise_0.4s_var(--ease-out-expo)]"
           >
             {picked}
           </span>
         )}
       </p>
-      <Board board="projects" place={place} className="text-[3rem]">
+      <Board board="projects" place={place} className="text-[clamp(2.1rem,3.3vw,3rem)]">
         {keys.map(({ name, logo }, i) => (
           <span
             key={name}

@@ -1,6 +1,6 @@
 import { person, ui } from '../data/content';
 import Aurora from '../components/Aurora';
-import ProjectStack from '../components/ProjectStack';
+import ProjectWall from '../components/ProjectWall';
 
 export default function Projects() {
   return (
@@ -30,7 +30,7 @@ export default function Projects() {
           </a>
         </div>
       </div>
-      <ProjectStack />
+      <ProjectWall />
     </section>
   );
 }

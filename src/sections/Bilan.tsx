@@ -23,7 +23,7 @@ const DARK = SKILLS.map((_, i) => (i === SKILLS.length - 1 ? 'dark-last' : 'dark
 const PLACE = layout('bilan', DARK, 4.6);
 const MOVE: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
-// A project opens right here, out of its link (ProjectStack listens); the stage is a section further down
+// A project opens right here, out of its link (ProjectWall listens); the stage is a section further down
 function showProof(e: MouseEvent<HTMLAnchorElement>, proof: BilanProof) {
   e.preventDefault();
   if (proof.href) scrollToHash(proof.href);

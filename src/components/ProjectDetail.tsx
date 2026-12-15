@@ -237,7 +237,7 @@ export default function ProjectDetail({
                 </li>
               ))}
             </ul>
-            {/* No list of tools here: their keys are already under the painting */}
+            {/* No list of tools here: their keys are already beside the painting */}
             <button
               ref={opener}
               type="button"

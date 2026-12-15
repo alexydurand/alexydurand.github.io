@@ -1,5 +1,5 @@
 // Run in the page (dev server), it paints a picture once and gives it as a WebP data URL: the auroras the sections open on
-// (aurora.py) and, cut out, the plants. `dir` holds the .bin, .webp and -mask.webp made by render.sh.
+// (aurora.py), the nights behind the projects (cut: 'whole', as they are) and, cut out, the plants. `dir` holds the .bin, .webp and -mask.webp made by render.sh.
 
 // How much of an aurora shows, from its top down: it comes out of the page's black and goes back to it. In the file, not
 // in CSS: a mask over the whole width costs the browser as the page scrolls
@@ -33,6 +33,7 @@ export async function capture(dir, name, width, height, cut = false) {
     return [out, ctx];
   };
   const [black, ctx] = await paint(0);
+  if (cut === 'whole') return black.toDataURL('image/webp', 0.78);
   if (!cut) {
     const fade = ctx.createLinearGradient(0, 0, 0, black.height);
     for (const [at, a] of FADE) fade.addColorStop(at, `rgb(0 0 0 / ${a * SHOWN})`);

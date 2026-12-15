@@ -1,7 +1,8 @@
 # blender -b --factory-startup -P scene.py -- <hour> <w> <h> <samples> [view] [wind]
 # wind: not the picture, how far the wind bends each tree there (grade.py makes the mask of it) -> <hour>-wind.exr
 # The same country in the light of an hour. Without a view, the home page's picture. fin: the end of the page, seen from
-# higher, the lake and the meadow under a strip of sky. pre, ferme, champs, tournesols: the bands that open the sections.
+# higher, the lake and the meadow under a strip of sky. pre, ferme, champs, tournesols: elsewhere in the country. accueil:
+# the home page's picture without the one who sits in the grass nor the daisy beside (a project's title is written there).
 import bpy, numpy as np, sys, math
 from mathutils import Vector
 shot,W,H,S,view = (sys.argv[sys.argv.index('--')+1:]+[''])[:5]; W=int(W);H=int(H);S=int(S); WIND=sys.argv[-1]=='wind'
@@ -79,9 +80,10 @@ P=dict(shots[shot])
 # Where the other views are taken from; the light stays the hour's
 VIEWS={'fin':dict(cam=(0,-6,7.4),look=(4,60,14.6),lens=25) if shot!='nuit' else dict(cam=(16,-4,7.0),look=(30,80,14.1),lens=24),
  'pre':dict(cam=(-3,2,.95),look=(14,60,9.5),lens=27),'ferme':dict(cam=(49,86,5.0),look=(82,140,10.5),lens=33),
+ 'accueil':{},
  'champs':dict(cam=(-30,40,30),look=(-38,420,14),lens=36),'tournesols':dict(cam=(47,106,2.9),look=(-24,420,13.0),lens=27)}
 if view: P.update(VIEWS[view])
-comp={'':shot,'pre':'soir'}.get(view,view)   # what is planted
+comp={'':shot,'accueil':shot,'pre':'soir'}.get(view,view)   # what is planted
 night=shot=='nuit'
 cam=np.array(P['cam'],float); cam[2]+=float(height(cam[0],cam[1]))
 look=np.array(P['look'],float)
@@ -268,6 +270,7 @@ BIG={'matin':[(.085,.80,2.6,.30,'poppy'),(.035,.93,2.2,.26,'poppy'),(.155,.93,2.
  'soir':[(.055,.555,2.0,.18,'poppy'),(.185,.60,2.2,.17,'poppy'),(.02,.72,1.8,.15,'poppy'),(.255,.60,2.6,.13,'poppy'),(.12,.80,1.8,.10,'corn'),(.30,.79,2.2,.08,'daisy'),(.21,.86,1.9,.08,'daisy'),(.40,.70,2.8,.10,'poppy'),(.52,.80,2.4,.08,'corn'),
    (.435,.505,2.5,.15,'poppy'),(.60,.62,2.7,.15,'poppy'),(.70,.76,2.2,.14,'poppy'),(.775,.50,2.3,.18,'poppy'),(.905,.64,2.0,.19,'poppy'),(.97,.47,2.2,.17,'poppy'),(.85,.80,1.9,.09,'corn'),(.76,.88,1.8,.08,'daisy'),(.955,.83,1.8,.09,'daisy'),(.645,.90,2.0,.08,'yellow'),(.46,.90,2.0,.08,'yellow')],
  'nuit':[(.055,.82,2.6,.27,'poppy'),(.13,.94,2.5,.20,'poppy'),(.015,.95,2.3,.22,'poppy'),(.10,.72,3.4,.13,'corn'),(.18,.85,3.1,.13,'corn'),(.22,.95,2.9,.11,'daisy'),(.93,.84,2.6,.28,'poppy'),(.985,.75,3.0,.2,'poppy'),(.86,.95,2.6,.2,'poppy'),(.88,.78,3.4,.13,'corn'),(.80,.91,3.0,.13,'corn'),(.76,.97,2.9,.11,'daisy')]}.get(comp,[])
+if view=='accueil': BIG=[b for b in BIG if b[:2]!=(.22,.95)]   # a daisy, right under the title
 if portrait: BIG=[(u if u<.3 else 1-(1-u) if u>.7 else u,.5+(v-.5)*1.0,d,s_*.62,k_) for u,v,d,s_,k_ in BIG]
 B=[]
 for u,v,d,s_,k_ in BIG:

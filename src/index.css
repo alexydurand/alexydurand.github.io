@@ -185,6 +185,7 @@ html.dark .keep-light {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -206,28 +207,89 @@ html.dark .keep-light {
   background: color-mix(in oklab, var(--color-surface), var(--color-coal) 25%);
 }
 
-/* Projects: the paintings on their wall (ProjectStack.tsx, lib/gallery.ts). --pic-w and --pic-h: the one in the middle, in
-   the shape of the screenshots of this screen (lib/shots.ts) */
-.gallery {
-  --pic-w: min(80vw, 30rem);
-  --pic-h: calc(var(--pic-w) / 1.271);
-  touch-action: pan-y;
+/* Projects: windows open on painted nights, two by two (ProjectWall.tsx) */
+.wall {
+  display: grid;
+  gap: 1rem;
+}
+/* From edge to edge on a phone */
+@media (max-width: 47.99rem) {
+  .wall [data-painting] {
+    margin-inline: calc(-1 * var(--spacing-gutter));
+  }
 }
 @media (min-width: 48rem) {
-  .gallery {
-    --pic-w: min(64vw, 40rem);
-    --pic-h: calc(var(--pic-w) / 1.86);
+  .wall {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
   }
 }
-@media (min-width: 64rem) {
-  .gallery {
-    --pic-h: clamp(22rem, 56svh, 36rem);
-    --pic-w: calc(var(--pic-h) * 0.94);
+.wall-window {
+  position: absolute;
+  inset: 11% 16% auto;
+  overflow: hidden;
+  aspect-ratio: 1.86;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgb(3 5 20 / 0.55);
+  transform-origin: 0 0;
+}
+.wall-name {
+  position: absolute;
+  bottom: 0.3em;
+  left: 0;
+  color: var(--color-ink);
+  font-size: clamp(2.2rem, 9.5vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+@media (min-width: 48rem) {
+  .wall-name {
+    left: 0.45em;
+    font-size: clamp(2.25rem, 4.6vw, 5rem);
   }
 }
-/* The screenshot itself, only once its painting has stopped in the middle */
-.gallery:not([data-still]) [data-picture] > picture {
+/* The camera is in a painting, or on its way: its window goes beside the story (--window, lib/camera.ts), no name is left */
+dialog .wall-window {
+  transition: transform 0.85s cubic-bezier(0.5, 0, 0.15, 1);
+}
+[data-in] [data-there] .wall-window {
+  transform: var(--window);
+}
+[data-in] .wall-name {
   opacity: 0;
+}
+/* Beside the window; under it on a screen held upright (the same limit as in lib/camera.ts) */
+.wall-story {
+  position: absolute;
+  inset: auto var(--spacing-gutter) calc(0.75rem + var(--overlay));
+}
+.wall-shade {
+  background: linear-gradient(
+    0deg,
+    rgb(7 9 24 / 0.88) calc(100% - var(--above) - 6rem),
+    transparent calc(100% - var(--above) + 1rem)
+  ); /* taste-skill-ignore: scrim under text on a picture */
+}
+@media (min-aspect-ratio: 6/5) {
+  .wall-story {
+    inset: 0 var(--spacing-gutter) 0 auto;
+    justify-content: center;
+    width: 35%;
+  }
+  .wall-shade {
+    background:
+      linear-gradient(90deg, transparent 48%, rgb(7 9 24 / 0.86) 72%),
+      linear-gradient(0deg, rgb(7 9 24 / 0.86), transparent 22%); /* taste-skill-ignore: scrim under text on a picture */
+  }
+}
+/* Room for the names at its foot */
+@media (min-width: 64rem) {
+  .wall-story {
+    bottom: 6rem;
+  }
 }
 
 /* Esports tickets (Arena.tsx): a half-round notch at each end of the tear line, cut in both halves so the

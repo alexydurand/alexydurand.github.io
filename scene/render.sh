@@ -7,6 +7,8 @@
 # - cascade.py -- <saison> 1920 1080 48 : la cascade (winter, autumn, summer, spring, night), puis raw.py et bake.mjs
 # - aurora.py, puis raw.py <nom>, bake.mjs <nom>.rgb <nom>-mask.rgb 1920 960 <nom>.bin fine et cwebp (l'image et son
 #   masque) : les aurores en tête des sections, peintes ensuite par le navigateur (capture.js) -> aurore-<section>.webp
+# - les nuits derrière les projets : scene.py nuit 1920 1080 48 <vue> (fin, pre, ferme, champs, tournesols, accueil), grade.py, raw.py,
+#   bake.mjs, puis capture.js ('whole', 2560 × 1440) -> src/assets/nights/<projet>-large.webp, et cwebp -resize 1600 0 -> <projet>.webp
 # - traits.js, dans le navigateur aussi : les coups de pinceau qui recouvrent l'accueil sur téléphone -> trait-<n>.webp
 set -e
 here=${0:a:h}; img=$here/../src/assets/painting; work=$(mktemp -d)
