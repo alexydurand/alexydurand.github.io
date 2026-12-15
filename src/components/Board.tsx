@@ -75,11 +75,12 @@ export function Cap({
   const onTop = { top: cap.top, transform: `translate(-50%, -50%) ${flat(board)}` };
   return (
     <span style={{ clipPath: cap.clip }} className="pointer-events-auto absolute inset-0">
-      {/* Half its height, in 70 ms, as on the video; back up a little slower */}
+      {/* Half its height, in 70 ms, as on the video; back up a little slower. By its top, never a transform: Safari would
+          give it and the keys around it layers for that time, each set a pixel off, and the whole board shook */}
       <span
-        style={{ ...cap.picture, translate: pressed ? cap.down : '0' } as CSSProperties}
+        style={{ ...cap.picture, top: pressed ? cap.down : '0' } as CSSProperties}
         className={clsx(
-          'absolute inset-0 transition-[translate] ease-out group-data-ready/board:bg-(image:--picture)',
+          'absolute inset-x-0 h-full transition-[top] ease-out group-data-ready/board:bg-(image:--picture)',
           pressed ? 'duration-70' : 'duration-120',
         )}
       >

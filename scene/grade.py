@@ -13,7 +13,7 @@ R=f('Combined.R'); rgb=a[...,[f('Combined.R'),f('Combined.G'),f('Combined.B')]];
 z=a[...,f('Depth.Z','Depth.V','Depth.Y','Z.V','Depth.X')]; H,W=z.shape
 hexl=lambda h: np.array([(int(h[k:k+2],16)/255)**2.2 for k in (1,3,5)])
 rgb=rgb/np.maximum(al,1e-3)
-yy,xx=np.mgrid[0:H,0:W]; u=xx/W; v0=yy/H; part=name.split('-')[1] if '-' in name else ''; view=part if part!='p' else ''; H_=W*9/16 if view else H; v=yy/H_; asp=W/H_; wide=part!='p'   # a view: in the units of the 16:9 picture
+yy,xx=np.mgrid[0:H,0:W]; u=xx/W; v0=yy/H; part=name.split('-')[1] if '-' in name else ''; view=part if part!='p' else ''; H_=W*9/16 if view else min(H,2*W); v=yy/H_; asp=W/H_; wide=part!='p'   # a view: in the units of the 16:9 picture
 def ramp(t,stops):
     out=np.zeros(t.shape+(3,)); 
     for c in range(3): out[...,c]=np.interp(t,[s[0] for s in stops],[hexl(s[1])[c] for s in stops])

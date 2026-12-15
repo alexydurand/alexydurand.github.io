@@ -124,6 +124,8 @@ export interface Scene extends Plan {
   flight: number;
   /** What must stay on the screen when the picture is cropped (uv) */
   focus: [number, number];
+  /** How much of its height is the picture as composed; the rest, at its foot, is only for the room `resize` is given. 1 */
+  frame?: number;
   /** Where its painted stars are (uv) and their radius (of its height): they shine now and then */
   stars?: number[][];
 }
@@ -250,7 +252,8 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
   let view = [0, 0, 1, 1];
   let dpr = 1;
   let laid = 0;
-  const resize = () => {
+  /** `foot`: how much of the canvas, at its bottom (px), is past the picture as composed */
+  const resize = (foot = 0) => {
     // 2.2 M pixels are plenty for paint, and what a laptop on battery can draw 60 times a second
     dpr = Math.min(
       devicePixelRatio,
@@ -260,10 +263,22 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
     const w = (canvas.width = Math.round(canvas.clientWidth * dpr));
     const h = (canvas.height = Math.round(canvas.clientHeight * dpr));
     // Cover, keeping the focus in sight
-    const k = Math.max(w / picture.width, h / picture.height);
+    const frame = 1 - (foot * dpr) / h;
+    const part = scene.frame ?? 1;
+    const k = Math.max(
+      w / picture.width,
+      (h * frame) / (picture.height * part),
+      h / picture.height,
+    );
     const [vw, vh] = [(picture.width * k) / w, (picture.height * k) / h];
-    const clamp = (o: number, s: number) => Math.min(0, Math.max(1 - s, o));
-    view = [clamp(0.5 - scene.focus[0] * vw, vw), clamp(0.5 - scene.focus[1] * vh, vh), vw, vh];
+    const place = (focus: number, room: number, s: number) =>
+      Math.min(0, Math.max(room - s, room / 2 - focus * s));
+    view = [
+      place(scene.focus[0], 1, vw),
+      Math.max(1 - vh, place(scene.focus[1], frame, vh * part)),
+      vw,
+      vh,
+    ];
     stars.set(
       (scene.stars ?? []).map(([u, v, r], i, all) => [
         view[0] + u * vw,

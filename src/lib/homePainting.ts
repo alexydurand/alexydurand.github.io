@@ -18,6 +18,8 @@ const PROMPT = 0.45;
 // How long the picture takes to be painted, and one stroke (s)
 const TIME = 2.6;
 const FLIGHT = 0.3;
+// The upright picture is composed on this much of its height; the meadow below is for what a phone's bar covers
+const FRAME = 0.75;
 
 /** `tall`: the picture of a phone held upright. `house`: the lit house, where it starts from. */
 const scene = (
@@ -26,12 +28,14 @@ const scene = (
 ): Omit<Scene, 'strokes' | 'picture' | 'mask'> => ({
   ground: [0.047, 0.043, 0.039],
   focus: tall ? [0.5, 0.6] : [0.6, 0.75],
+  frame: tall ? FRAME : 1,
   time: TIME,
   flight: FLIGHT,
   stars: tall ? starsTall : stars,
   order: (u, v, b) =>
     clamp01(
-      0.6 * Math.hypot((u - house[0]) * (tall ? 0.5 : 1), (v - house[1]) * (tall ? 1 : 0.56)) +
+      0.6 *
+        Math.hypot((u - house[0]) * (tall ? 0.5 : 1), (v - house[1]) * (tall ? 1 / FRAME : 0.56)) +
         0.4 * b +
         0.04 * noise(u, v) +
         0.03 * Math.random(),
@@ -72,6 +76,8 @@ export function paintHome(
   const [prompt, typed, spark, name, actions, dusk] = ['prompt', 'typed', 'spark', 'name', 'actions', 'dusk'].map($); // prettier-ignore
   const words = [...name.querySelectorAll<HTMLElement>('[data-word]')];
   const still = prefersReducedMotion();
+  // What a phone's bar covers, under the screen as the browser measures it (index.css)
+  const foot = () => canvas.clientHeight - $('words').offsetHeight;
   const file = (end: string) => FILES[`../assets/painting/nuit${tall ? '-p' : ''}${end}`];
   const stops: (() => void)[] = [];
   let gone = false;
@@ -87,7 +93,7 @@ export function paintHome(
   if (still || !arrive) typing.progress(1);
 
   async function start() {
-    const house: [number, number] = tall ? [0.72, 0.56] : [0.69, 0.585];
+    const house: [number, number] = tall ? [0.72, 0.56 * FRAME] : [0.69, 0.585];
     const [painting] = await Promise.all([
       createPainting(canvas, { ...scene(tall, house), strokes: file('.bin'), picture: file('.webp'), mask: file('-mask.webp') }), // prettier-ignore
       document.fonts.load('640 100px "Hanken Grotesk Variable"'),
@@ -100,7 +106,7 @@ export function paintHome(
     cover?.draw(0, 0);
     const state = { t: 0, ascii: 0, shine: 0, cursor: [0.3, 0.2] };
     const aim = [0.3, 0.2];
-    painting.resize();
+    painting.resize(foot());
     painting.load();
 
     ctx.add(() => {
@@ -189,7 +195,7 @@ export function paintHome(
     const resized = new ResizeObserver(() => {
       tallness = canvas.clientHeight;
       shown = -1;
-      painting.resize();
+      painting.resize(foot());
       cover?.resize();
       if (still) draw(0, 0);
     });
@@ -213,7 +219,7 @@ export function paintHome(
     // Without WebGL or the file: the small picture, enlarged
     ctx.revert();
     prompt.style.display = 'none';
-    canvas.style.background = `url(${file('.webp')}) center / cover`;
+    canvas.style.background = `url(${file('.webp')}) ${tall ? 'top' : 'center'} / cover`;
   });
 
   return () => {

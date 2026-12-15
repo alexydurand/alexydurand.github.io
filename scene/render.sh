@@ -14,7 +14,7 @@ cp $here/*.py $work; $here/../node_modules/.bin/rolldown $here/bake.ts -p node -
 cd $work
 blend() { blender -b --factory-startup -P $1 -- "${@:2}" 2>&1 | { grep -E "Error|line [0-9]" || true; }; }
 for shot in $@; do
-  for size in "1920 1080 480" "900 1800 300"; do
+  for size in "1920 1080 480" "900 2400 300"; do
     set -- ${=size}; name=$shot; (( $2 > $1 )) && name=$shot-p
     blend scene.py $shot $1 $2 48; [[ $shot = nuit ]] && blend scene.py $shot $1 $2 16 '' wind; blend grade.py $name; blend raw.py $name
     node bake.mjs $name.rgb $name-mask.rgb $1 $2 $img/$name.bin

@@ -61,6 +61,8 @@
   --overlay: 0px;
   /* How far down the page rests at its top, for the painting to run behind the status bar of an iPhone (lib/scroll.ts) */
   --runway: 0px;
+  /* How tall the whole screen is, bars included, where the page shows behind them (main.tsx) */
+  --screen: 0px;
   /* How high the brushed edges of the paintings are */
   --edge: clamp(28px, 3.4vw, 60px);
 }
@@ -248,9 +250,11 @@ html.dark .keep-light {
 
 /* ---------- The paintings ---------- */
 
-/* The home page (Hero.tsx), as tall as the screen and the brushed edge of what follows */
+/* The home page (Hero.tsx), as tall as the screen and the brushed edge of what follows. --frame: the screen without what
+   a bar covers, which the words keep to; --tall: all of it */
 .home {
-  --tall: calc(max(100svh, 560px) + var(--edge) + var(--runway));
+  --frame: calc(max(100svh, 560px) + var(--edge) + var(--runway));
+  --tall: var(--frame);
   height: var(--tall);
   scroll-margin-top: calc(-1 * var(--runway));
 }
@@ -262,14 +266,17 @@ html.dark .keep-light {
 }
 /* At the foot of the picture: over the head of the one who sits in the grass, under him on a phone */
 .home-actions {
-  bottom: calc(14svh - var(--edge) / 2);
+  bottom: calc(14svh + var(--edge) / 2);
 }
 @media (max-aspect-ratio: 7/10) {
+  .home {
+    --tall: max(var(--frame), calc(var(--screen) + var(--edge) + var(--runway)));
+  }
   .home-name {
     --size: 15vw;
   }
   .home-actions {
-    bottom: calc(1.5rem + var(--overlay));
+    bottom: calc(1.5rem + var(--overlay) + var(--edge));
   }
 }
 

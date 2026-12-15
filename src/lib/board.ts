@@ -57,7 +57,7 @@ export const capStyle = (board: BoardName, key: string) => {
     units: cap.units,
     blank: cap.blank.includes(key),
     clip: cap.clip,
-    down: `0 ${height / 2}em`,
+    down: `${height / 2}em`,
     top: `calc(50% - ${(height * 0.95 - cap.cy).toFixed(3)}em)`,
     picture: {
       // Set as the image once the board is ready: asked for here, it would load with the page

@@ -73,7 +73,7 @@ export default function Hero() {
       <p
         data-home="prompt"
         aria-hidden
-        className="absolute top-[calc(50%+var(--runway)/2)] left-1/2 flex -translate-1/2 items-center font-mono text-[clamp(2rem,4.2vw,4rem)] leading-none font-semibold tracking-[-0.05em] whitespace-pre"
+        className="absolute top-[calc((var(--frame)+var(--runway))/2)] left-1/2 flex -translate-1/2 items-center font-mono text-[clamp(2rem,4.2vw,4rem)] leading-none font-semibold tracking-[-0.05em] whitespace-pre"
       >
         <span>&gt; </span>
         <span data-home="typed" className="w-[calc(5ch-0.25em)]" />
@@ -82,7 +82,10 @@ export default function Hero() {
           className="bg-lamp absolute left-[calc(100%+0.3em)] size-[0.4em] rounded-full opacity-0 shadow-[0_0_40px_12px_var(--color-lamp)]"
         />
       </p>
-      <div className="home-words pointer-events-none absolute inset-x-0 top-(--runway) bottom-(--edge) flex flex-col items-center">
+      <div
+        data-home="words"
+        className="pointer-events-none absolute inset-x-0 top-0 flex h-(--frame) flex-col items-center pt-(--runway)"
+      >
         <h1
           id="hero-title"
           data-home="name"

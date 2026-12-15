@@ -23,6 +23,8 @@ if (matchMedia('(pointer: coarse) and (max-width: 767px)').matches) {
 }
 
 document.documentElement.style.setProperty('--runway', `${RUNWAY}px`);
+// There too the page shows behind the bottom bar: the painting runs down to the foot of the screen (index.css)
+if (RUNWAY) document.documentElement.style.setProperty('--screen', `${screen.height}px`);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

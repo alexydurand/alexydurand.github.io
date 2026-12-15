@@ -97,7 +97,9 @@ export function bakeStrokes(
               Math.abs(b - before[i * 3 + 2])) /
             (0.16 + 1.2 * (0.3 * r + 0.59 * g + 0.11 * b));
           // The finest brush only for what really asks for it: hairs everywhere would look like a photograph
-          if (miss < slack * (0.05 + 0.05 * rnd()) * (depth === 1 ? 1.7 : 1 - 0.35 * depth))
+          // Looser past the first 1:2 of an upright picture: a phone's bar covers it, and its blades of grass doubled the file
+          const foot = gy > 2 * w ? 2.4 : 1;
+          if (miss < slack * foot * (0.05 + 0.05 * rnd()) * (depth === 1 ? 1.7 : 1 - 0.35 * depth))
             continue;
         }
         // A big brush would spill a tree or a flower over the sky: the finer ones do their edges

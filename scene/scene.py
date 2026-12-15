@@ -6,6 +6,7 @@ import bpy, numpy as np, sys, math
 from mathutils import Vector
 shot,W,H,S,view = (sys.argv[sys.argv.index('--')+1:]+[''])[:5]; W=int(W);H=int(H);S=int(S); WIND=sys.argv[-1]=='wind'
 portrait = H>W
+TALL=H; H=min(H,2*W)   # an upright picture is composed on its first 1:2; past that, more meadow at its foot, for what a phone's bar covers
 rng=np.random.default_rng(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -334,14 +335,15 @@ if shot=='matin': d=Vector((-.62,-.18,.70)).normalized()
 so.rotation_euler=d.to_track_quat('Z','Y').to_euler(); sd.energy=P['sune']; sd.color=P['sunc']; sd.angle=math.radians(1.2)
 wd=bpy.data.worlds.new('w'); sc.world=wd; wd.use_nodes=True; bg=wd.node_tree.nodes['Background']; bg.inputs[0].default_value=(*P['sky'],1); bg.inputs[1].default_value=P['skye']
 cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; co.location=cam; cd.lens=P['lens']; cd.sensor_fit='VERTICAL' if portrait else 'HORIZONTAL'
-if portrait: cd.sensor_height=36*.80
+if portrait: cd.sensor_height=36*.80*TALL/H; cd.shift_y=-(TALL-H)/2/TALL
 # fin: the 16:9 frame a little lower at its top, and drawn down to the size asked
-up0=(-.042-(H/W-9/16+.042))/2 if view=='fin' else 0.; cd.shift_y=up0
+up0=(-.042-(H/W-9/16+.042))/2 if view=='fin' else 0.
+if not portrait: cd.shift_y=up0
 cd.clip_end=9000; co.rotation_euler=Vector(look-cam).to_track_quat('-Z','Y').to_euler()
 r=sc.render; r.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='METAL'; pr.get_devices()
 for dv in pr.devices: dv.use=dv.type=='METAL'
 sc.cycles.device='GPU'; sc.cycles.samples=S; sc.cycles.use_denoising=True; sc.cycles.max_bounces=4; sc.cycles.use_adaptive_sampling=True
-r.resolution_x=W; r.resolution_y=H; r.film_transparent=True; vl=sc.view_layers[0]; vl.use_pass_z=True
+r.resolution_x=W; r.resolution_y=TALL; r.film_transparent=True; vl=sc.view_layers[0]; vl.use_pass_z=True
 sc.view_settings.view_transform='Raw'; r.image_settings.media_type='MULTI_LAYER_IMAGE'; r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='32'
 r.filepath=f'{shot}{"-p" if portrait else "-"+view if view else ""}{"-wind" if WIND else ""}.exr'; r.use_file_extension=False
 if WIND:   # the trees glow with their bend, all the rest is black in front of them or behind
@@ -349,5 +351,5 @@ if WIND:   # the trees glow with their bend, all the rest is black in front of t
     for o in sc.objects:
         if o.type=='MESH': o.data.materials.clear(); o.data.materials.append(sway if o.name.startswith(('leaves','trunk')) else dark)
     bg.inputs[1].default_value=0; sc.cycles.use_denoising=False; sc.cycles.max_bounces=0
-np.savez(r.filepath[:-4]+'.npz',cam=cam,F=F,R=Rt,U=Up,tw=tw,th=th if portrait else tw*H/W,up0=2*up0*tw,lake=LAKE)
+np.savez(r.filepath[:-4]+'.npz',cam=cam,F=F,R=Rt,U=Up,tw=tw,th=th*TALL/H if portrait else tw*H/W,up0=th*(1-TALL/H) if portrait else 2*up0*tw,lake=LAKE)
 bpy.ops.render.render(write_still=True)
