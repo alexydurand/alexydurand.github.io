@@ -99,6 +99,8 @@ html.dark .keep-light {
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* Windows drew a wide grey bar beside the paintings; the page scrolls all the same */
+    scrollbar-width: none;
     text-rendering: optimizeLegibility;
   }
 
