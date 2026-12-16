@@ -24,6 +24,7 @@ const FLIGHT = 0.3;
  * screen, then painted over in another season, from the tree outwards, as a hobby opens.
  */
 export default function Scenery({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const wanted = useRef<Season>('night');
   const turn = useRef<() => void>(() => {});
@@ -111,11 +112,13 @@ export default function Scenery({ children }: { children: ReactNode }) {
 
   const setSeason = useCallback((season: Season) => {
     wanted.current = season;
+    // For the foot of the page: grass or snow (.meadow-name)
+    if (root.current) root.current.dataset.season = season;
     turn.current();
   }, []);
 
   return (
-    <div className="relative z-[5]">
+    <div ref={root} className="relative z-[5]">
       <div aria-hidden className="absolute inset-0 -z-10">
         {/* From behind the status bar of an iPhone down (RUNWAY) */}
         <div className="sticky top-[calc(-1*var(--runway))] h-[calc(100lvh+var(--runway))]">

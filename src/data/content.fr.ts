@@ -725,11 +725,7 @@ export const ui = {
   } as Record<string, [string, string]>,
   footer: {
     label: 'Pied de page',
-    site: 'Le site',
-    find: 'Me trouver',
-    info: 'Infos',
     legal: 'Mentions légales et crédits',
     top: 'Retour en haut',
-    write: 'M’écrire',
   },
 };

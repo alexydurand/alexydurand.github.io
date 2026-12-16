@@ -398,3 +398,56 @@ dialog .wall-window {
     rgb(12 11 10 / 0.34)
   ); /* taste-skill-ignore: scrim under text on a picture */
 }
+
+/* The foot of the page (Footer.tsx): a little dark under its links, over the meadow */
+.meadow {
+  background: linear-gradient(
+    0deg,
+    rgb(12 11 10 / 0.7),
+    rgb(12 11 10 / 0.5) 4.5rem,
+    transparent 9rem
+  ); /* taste-skill-ignore: scrim under text on a picture */
+}
+/* Its links on two rows */
+@media (max-width: 69rem) {
+  .meadow {
+    background: linear-gradient(
+      0deg,
+      rgb(12 11 10 / 0.7),
+      rgb(12 11 10 / 0.5) 7.5rem,
+      transparent 12rem
+    ); /* taste-skill-ignore: scrim under text on a picture */
+  }
+}
+@media (max-width: 47.99rem) {
+  .meadow {
+    background: linear-gradient(
+      0deg,
+      rgb(12 11 10 / 0.6),
+      rgb(12 11 10 / 0.45) 70%,
+      transparent
+    ); /* taste-skill-ignore: scrim under text on a picture */
+  }
+}
+/* The name stands in the meadow: its feet are cut along blades of grass, or along snow (--deep), and the painting behind
+   shows there */
+.meadow-name {
+  --deep: 0.26em;
+  --feet: url('./assets/painting/pied-neige.svg');
+  height: 0.94em;
+  margin-inline: var(--spacing-gutter);
+  font-size: calc((100vw - 2 * var(--spacing-gutter)) / 5.4);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-indent: -0.03em;
+  white-space: nowrap;
+  mask:
+    var(--feet) center bottom 0.04em / auto var(--deep) repeat-x,
+    /* The y keeps its tail: without it, it read as a v */
+    linear-gradient(#000 calc(100% - 0.05em), transparent) 39% 0 / 10% 100% no-repeat,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--deep) - 0.04em + 1px) no-repeat;
+}
+:is([data-season='spring'], [data-season='summer'], [data-season='autumn']) .meadow-name {
+  --feet: url('./assets/painting/pied-herbe.svg');
+}

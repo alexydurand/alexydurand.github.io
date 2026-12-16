@@ -1,97 +1,70 @@
-import { type MouseEvent } from 'react';
+import clsx from '../lib/clsx';
 import { nav, person, ui } from '../data/content';
 import { scrollToHash } from '../lib/scroll';
 
-const LINK = 'py-1 underline-offset-4 transition-colors hover:text-accent hover:underline';
+type Link = { label: string; href: string };
 
+const FIND: Link[] = [
+  { label: ui.email, href: `mailto:${person.email}` },
+  { label: 'LinkedIn', href: person.linkedin },
+  { label: 'GitHub', href: person.github },
+  { label: ui.downloadCv, href: person.cv },
+];
+const INFO: Link[] = [
+  { label: ui.footer.legal, href: 'mentions-legales.html' },
+  { label: ui.footer.top, href: '#top' },
+];
+
+function Links({ links, className }: { links: Link[]; className?: string }) {
+  return (
+    <ul className={clsx('flex flex-wrap', className)}>
+      {links.map(({ label, href }) => (
+        <li key={label}>
+          <a
+            href={href}
+            download={href === person.cv}
+            onClick={(e) => {
+              if (!href.startsWith('#')) return;
+              e.preventDefault();
+              scrollToHash(href);
+            }}
+            {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The name as wide as the page, its feet in the grass of the waterfall, or in its snow (.meadow-name in index.css). */
 export default function Footer() {
-  const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    scrollToHash(href);
-  };
-
-  const columns = [
-    {
-      title: ui.footer.site,
-      links: nav.map((n) => ({
-        label: n.label,
-        href: n.href,
-        onClick: (e: MouseEvent<HTMLAnchorElement>) => go(e, n.href),
-      })),
-    },
-    {
-      title: ui.footer.find,
-      links: [
-        { label: ui.email, href: `mailto:${person.email}` },
-        { label: 'LinkedIn', href: person.linkedin, external: true },
-        { label: 'GitHub', href: person.github, external: true },
-      ],
-    },
-    {
-      title: ui.footer.info,
-      links: [
-        { label: ui.footer.legal, href: 'mentions-legales.html' },
-        {
-          label: ui.footer.top,
-          href: '#top',
-          onClick: (e: MouseEvent<HTMLAnchorElement>) => go(e, '#top'),
-        },
-      ],
-    },
-  ];
-
   return (
     // In <main>, with the waterfall it stands on (Scenery): it would lose its role there
-    <footer role="contentinfo" data-theme="dark" className="text-ink">
-      <div className="relative pt-[clamp(96px,12vw,192px)] pb-8">
-        <div className="frame">
-          <div className="bg-paper dark:bg-surface grid gap-10 rounded-2xl p-6 md:grid-cols-12 md:p-10">
-            <div className="md:col-span-5">
-              <p className="display text-[clamp(2.5rem,1rem+4vw,4.5rem)] leading-[0.95]">
-                {person.firstName} {person.lastName}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a
-                  href={person.cv}
-                  download
-                  className="bg-accent text-body text-accent-ink ease-out-quart relative inline-flex min-h-12 items-center rounded-full px-6 font-medium transition-transform duration-200 after:absolute after:inset-x-0 after:top-full after:h-1.5 hover:-translate-y-1.5 active:translate-y-0"
-                >
-                  {ui.downloadCv}
-                </a>
-                <a
-                  href={`mailto:${person.email}`}
-                  className="text-body py-3 underline decoration-1 underline-offset-4 hover:decoration-2"
-                >
-                  {ui.footer.write}
-                </a>
-              </div>
-            </div>
-            <nav aria-label={ui.footer.label} className="grid gap-8 sm:grid-cols-3 md:col-span-7">
-              {columns.map((c) => (
-                <div key={c.title}>
-                  <p className="text-small text-muted">{c.title}</p>
-                  <ul className="text-body mt-3 flex flex-col items-start">
-                    {c.links.map((l) => (
-                      <li key={l.label}>
-                        <a
-                          href={l.href}
-                          onClick={'onClick' in l ? l.onClick : undefined}
-                          {...('external' in l ? { target: '_blank', rel: 'noreferrer' } : {})}
-                          className={LINK}
-                        >
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-          </div>
-        </div>
-        <p className="frame text-small mt-6 text-white/70">
+    <footer
+      role="contentinfo"
+      data-theme="dark"
+      className="meadow text-ink flex flex-col pt-[clamp(8rem,24vw,24rem)] pb-3"
+    >
+      {/* On a phone, under the links: it is at the foot of the screen that the meadow is */}
+      <p className="meadow-name max-md:order-1">
+        {person.firstName} {person.lastName}
+      </p>
+      <nav
+        aria-label={ui.footer.label}
+        className="frame flex flex-wrap justify-between gap-x-12 pt-2 font-medium max-md:flex-col max-md:pb-32"
+      >
+        <Links links={nav} className="gap-x-[clamp(1.25rem,2vw,2rem)]" />
+        <Links links={FIND} className="gap-x-[clamp(1.25rem,2vw,2rem)]" />
+      </nav>
+      {/* To the left: the arrow back to the top comes in the other corner */}
+      <div className="frame text-small flex flex-wrap items-center gap-x-6 text-white/85 max-md:order-2 max-md:pt-3">
+        <p>
           © 2026 {person.firstName} {person.lastName} · Toulouse
         </p>
+        <Links links={INFO} className="gap-x-6" />
       </div>
     </footer>
   );
