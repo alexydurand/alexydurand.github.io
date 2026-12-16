@@ -1,3 +1,4 @@
+import { createShooting } from './shooting';
 import { createStars } from './stars';
 import { readStrokes, STRIDE, type Plan } from './strokes';
 
@@ -128,6 +129,8 @@ export interface Scene extends Plan {
   frame?: number;
   /** Where its painted stars are (uv) and their radius (of its height): they shine now and then */
   stars?: number[][];
+  /** Where its sky ends (v), above the mountains: a star shoots across it now and then */
+  sky?: number;
 }
 
 /** Petals, leaves, snow: dabs of paint going through the air over the picture */
@@ -224,6 +227,7 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
   }
   const glyphTex = texture(glyphs as unknown as TexImageSource);
   const stars = createStars(gl);
+  const shooting = scene.sky ? createShooting(gl) : null;
 
   const buffer = gl.createBuffer();
   const vao = gl.createVertexArray();
@@ -413,6 +417,7 @@ export async function createPainting(canvas: HTMLCanvasElement, scene: Scene) {
       // Those still on their way, over the picture
       lay(laid, before(t), t);
       stars.draw(clock, o.shine ?? 0, 0);
+      if (o.shine === 1) shooting?.draw(clock, view[1] + scene.sky! * view[3]);
       blow(clock);
     },
   };

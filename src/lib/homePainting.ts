@@ -32,6 +32,7 @@ const scene = (
   time: TIME,
   flight: FLIGHT,
   stars: tall ? starsTall : stars,
+  sky: tall ? 0.32 : 0.42,
   order: (u, v, b) =>
     clamp01(
       0.6 *
