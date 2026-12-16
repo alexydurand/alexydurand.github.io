@@ -65,11 +65,10 @@ const SLOTS: Slot[] = [
 
 // A flight route wandering through the empty margins of the collage (vw, svh from the centre), behind the pictures: from
 // one city to the next, up out of Shenzhen to Hong Kong, then back over Paris and out on the left. It starts and ends off
-// screen, where the plane waits before its next round.
+// screen, where the plane waits before its next round, and comes in above where it leaves: it never crosses itself.
 const ROUTE: [number, number][] = [
-  [-57, 46],
-  [-41, 32],
-  [-45, -8],
+  [-57, 2],
+  [-46, -12],
   [-37, -36],
   [-14, -38],
   [0, -29],
@@ -87,8 +86,8 @@ const ROUTE: [number, number][] = [
   [-4, -3],
   [-16, -3],
   [-28, 2],
-  [-42, 12],
-  [-57, 14],
+  [-42, 22],
+  [-57, 30],
 ];
 // On phones the pictures fill the screen: the route snakes through the gaps between their rows instead
 const ROUTE_MOBILE: [number, number][] = [
