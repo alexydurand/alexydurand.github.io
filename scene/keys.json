@@ -20,6 +20,7 @@
     "powerapps": "#7a2080",
     "powerautomate": "#0a5cff",
     "git": "#f0452a",
+    "github": "#1d1c1b",
     "claude": "#de6f4c",
     "supabase": "#2bb37c",
     "githubactions": "#1f7df0",
@@ -42,13 +43,17 @@
       "turn": 24,
       "tilt": 38,
       "em": 200,
+      "cols": 6,
       "keys": [
         "sqldeveloper",
+        "mariadb",
+        "supabase",
         "powerbi",
         "sharepoint",
         "neo4j",
         "html5",
         "css3",
+        "tailwindcss",
         "javascript",
         "typescript",
         "php",
@@ -62,6 +67,7 @@
         "powerapps",
         "powerautomate",
         "git",
+        "github",
         "claude"
       ]
     },

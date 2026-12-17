@@ -15,7 +15,7 @@ const LONGEST = Math.max(...TOOLS.map((t) => t.name.length));
 const PLACE = layout(
   'tools',
   TOOLS.map((t) => t.logo),
-  5,
+  6, // `cols` in scene/keys.json
 );
 
 /**
@@ -51,7 +51,11 @@ export default function Keyboard() {
       </div>
 
       <div className="flex justify-center py-4 lg:col-span-7 lg:py-12">
-        <Board board="tools" place={PLACE} className="text-[min(13.2vw,2rem+5vw,6.25rem)]">
+        <Board
+          board="tools"
+          place={PLACE}
+          className="text-[min(11.6vw,1.75rem+4.4vw)] lg:text-[min(6.4vw,5.5rem)]"
+        >
           {TOOLS.map((t, i) => (
             <button
               key={t.name}

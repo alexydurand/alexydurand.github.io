@@ -138,12 +138,12 @@ for name, spec in conf['boards'].items():
         pw, ph = [int(math.ceil(v * em * 1.02)) + 2 for v in hi - lo]
         fw, fh = pw / em, ph / em
         cx, cy = [float(v) for v in (lo + hi) / 2]
-        cols = COLS if units == 1 else 1
+        cols = spec.get('cols', COLS) if units == 1 else 1
         rows = math.ceil(len(keys) / cols)
         A = np.zeros((rows * ph, cols * pw, 4), np.float32)
         for i, k in enumerate(keys):
             if name == 'tools':  # among its real neighbours
-                all_ = [put(mesh, KEY[o], j % COLS - 2, 1.5 - j // COLS) for j, o in enumerate(keys)]; me_ = all_[i]
+                all_ = [put(mesh, KEY[o], j % cols - (cols - 1) / 2, (rows - 1) / 2 - j // cols) for j, o in enumerate(keys)]; me_ = all_[i]
             elif name == 'bilan':  # a row of its own: its neighbours are behind and in front, dark
                 row = {'dark': 2, 'dark-last': 5}.get(k, i)
                 all_ = [put(mesh, PLAIN[k if j == row else 'dark'], 0, (2.5 - j) * spec['row']) for j in range(6)]; me_ = all_[row]
