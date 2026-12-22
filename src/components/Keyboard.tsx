@@ -4,7 +4,13 @@ import { skills } from '../data/content';
 import { layout } from '../lib/board';
 import Board, { Cap } from './Board';
 
-type Tool = { name: string; logo: string; group: string; note: string; courses?: typeof skills.vibe.tool.courses };
+type Tool = {
+  name: string;
+  logo: string;
+  group: string;
+  note: string;
+  courses?: typeof skills.vibe.tool.courses;
+};
 // Every tool, family after family, then the AI one
 const TOOLS: Tool[] = [
   ...skills.groups.flatMap((g) => g.items.map((s) => ({ ...s, group: g.title }))),
@@ -12,11 +18,11 @@ const TOOLS: Tool[] = [
 ];
 // Every name at the size of the longest one, so that it fits on one line
 const LONGEST = Math.max(...TOOLS.map((t) => t.name.length));
-const PLACE = layout(
-  'tools',
-  TOOLS.map((t) => t.logo),
-  6, // `cols` in scene/keys.json
-);
+// Claude Code and Godot trade places: at the near corner, the pointer goes straight to its links. Only on the board: Claude
+// Code stays last in the page, so that Tab goes from it to them
+const TRADE: Record<string, string> = { claude: 'godot', godot: 'claude' };
+const ORDER = TOOLS.map((t) => TRADE[t.logo] ?? t.logo);
+const PLACE = layout('tools', ORDER, 6); // `cols` in scene/keys.json
 
 /**
  * The tools as a keyboard, after a Skills page seen on video: plastic keys almost touching, one per tool in its brand's
@@ -37,7 +43,7 @@ export default function Keyboard() {
           place={PLACE}
           className="text-[min(11.6vw,1.75rem+4.4vw)] lg:text-[min(6.4vw,5.5rem)]"
         >
-          {TOOLS.map((t, i) => (
+          {TOOLS.map((t) => (
             <button
               key={t.name}
               type="button"
@@ -49,7 +55,7 @@ export default function Keyboard() {
               }}
               onFocus={() => setActive(t)}
               onPointerDown={() => setActive(t)}
-              style={PLACE.spots[i]}
+              style={PLACE.spots[ORDER.indexOf(t.logo)]}
               className="group pointer-events-none absolute cursor-pointer focus-visible:outline-none"
             >
               <Cap board="tools" name={t.logo} pressed={active === t} />

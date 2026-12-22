@@ -63,12 +63,12 @@
         "express",
         "java",
         "python",
-        "godot",
+        "claude",
         "powerapps",
         "powerautomate",
         "git",
         "github",
-        "claude"
+        "godot"
       ]
     },
     "stage": {

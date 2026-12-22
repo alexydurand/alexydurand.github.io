@@ -228,7 +228,10 @@ export default function ProjectDetail({
             >
               {p.title}
             </h3>
-            <p className="mt-[0.8em] leading-[1.45] text-pretty">{p.summary}</p>
+            {/* Only where the painting shows the short sentence instead (`roomy` in ProjectStory.tsx) */}
+            <p className="mt-[0.8em] leading-[1.45] text-pretty [@media(min-width:64rem)_and_(min-height:46rem)]:hidden">
+              {p.summary}
+            </p>
             <ul className="mt-[0.9em] space-y-[0.4em] leading-[1.45] text-white/85">
               {p.did.map((d) => (
                 <li key={d} className="flex gap-[0.7em]">

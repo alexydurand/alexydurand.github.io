@@ -240,7 +240,6 @@ export const projects: Project[] = [
     name: 'PokéValeur',
     title: 'PokéValeur : ma collection Pokémon en euros',
     context: 'Projet personnel · 2026',
-    status: 'V1 en ligne',
     stack: ['React', 'TypeScript', 'Supabase', 'GitHub Actions', 'Tesseract.js', 'Claude Code'],
     short: 'La valeur de ma collection de cartes, recalculée chaque nuit.',
     summary:
@@ -735,7 +734,7 @@ export const ui = {
   projects: 'Mes projets',
   github: 'Mon GitHub',
   seeProject: 'Voir le détail',
-  allProjects: 'Tout voir',
+  allProjects: 'Retour',
   nextProject: 'Suivant',
   closeProject: 'Fermer le détail du projet',
   toProjects: 'Ces outils, je les ai mis en pratique dans mes projets',

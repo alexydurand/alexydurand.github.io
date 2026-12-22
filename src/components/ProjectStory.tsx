@@ -1,6 +1,7 @@
 import { projects, ui, type Project } from '../data/content';
 import useMediaQuery from '../hooks/useMediaQuery';
 import clsx from '../lib/clsx';
+import Chevron from './Chevron';
 import ProjectKeys from './ProjectKeys';
 
 const LINK =
@@ -29,6 +30,19 @@ export default function ProjectStory({
   const next = ((to ?? 0) + 1) % projects.length;
   return (
     <>
+      {/* Its height is BAR in lib/camera.ts. A click from the keyboard has no pointer, so detail is 0 */}
+      <button
+        type="button"
+        onClick={(e) => back(e.detail === 0)}
+        className={clsx(
+          'group focus-visible:outline-aurora absolute top-2 left-[4%] z-10 -ml-2 flex min-h-11 cursor-pointer items-center pr-2 font-medium [text-shadow:0_0_12px_var(--color-coal)] lg:top-6',
+          COMES,
+        )}
+      >
+        <Chevron className="ease-out-expo rotate-180 drop-shadow-[0_0_4px_var(--color-coal)] transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none" />
+        {ui.allProjects}
+      </button>
+
       <div className={clsx('wall-story flex flex-col', COMES)}>
         <div className="grid">
           {projects.map((p, i) => (
@@ -64,15 +78,13 @@ export default function ProjectStory({
             </article>
           ))}
         </div>
-        <div className="mt-1 flex justify-between gap-x-8 lg:mt-8">
-          {/* A click from the keyboard has no pointer, so detail is 0 */}
-          <button type="button" onClick={(e) => back(e.detail === 0)} className={LINK}>
-            {ui.allProjects}
-          </button>
-          <button type="button" onClick={() => go(next)} className={clsx(LINK, 'lg:hidden')}>
-            {ui.nextProject} : {projects[next].name}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => go(next)}
+          className={clsx(LINK, 'mt-1 self-end lg:hidden')}
+        >
+          {ui.nextProject} : {projects[next].name}
+        </button>
       </div>
 
       <ul

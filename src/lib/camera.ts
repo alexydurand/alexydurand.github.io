@@ -35,10 +35,14 @@ function fly([ax, ay, aw]: View, [bx, by, bw]: View): { at: (k: number) => View;
 // Width over height of the projects' windows, and where one goes on a screen of W by H: left, top, width. Beside its story,
 // or on a screen held upright (the same limit as .wall-story) in the middle of what the longest one leaves above it
 const WINDOW = 1.86;
+// The room "Retour" takes at the top of a screen held upright (ProjectStory.tsx)
+const BAR = 56;
 const pane = (W: number, H: number, above: number): [number, number, number] => {
   if (W < H * 1.2) {
-    const wide = Math.min(W * 0.88, Math.max(W * 0.5, (above - 24) * WINDOW));
-    return [(W - wide) / 2, Math.max(8, (above - wide / WINDOW) / 2), wide];
+    const wide = Math.min(W * 0.88, Math.max(W * 0.5, (above - BAR - 24) * WINDOW));
+    // Too little room under "Retour" on a small phone: beside it
+    if (above - BAR < wide / WINDOW) return [W * 0.96 - wide, 8, wide];
+    return [(W - wide) / 2, BAR + Math.max(0, (above - BAR - wide / WINDOW) / 2), wide];
   }
   const wide = Math.min(W * 0.52, H * 0.62 * WINDOW);
   return [W * 0.04, (H - wide / WINDOW) / 2 - H * 0.04, wide];
