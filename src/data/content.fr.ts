@@ -171,6 +171,20 @@ export const skills = {
       name: 'Claude Code',
       logo: 'claude',
       note: 'Prompting, skills / plugins, review',
+      // The name leads to the certificate
+      courses: {
+        by: 'Claude Academy (Anthropic) :',
+        items: [
+          {
+            name: 'AI Fluency',
+            url: 'https://academy.claude.com/verify/28131bc7096fb558f31ecfb5b909fec1',
+          },
+          {
+            name: 'Claude Code in Action',
+            url: 'https://academy.claude.com/verify/25c845d45f50127aacbbf364489d34af',
+          },
+        ],
+      },
     },
   },
   // Keys of the projects only (ProjectKeys): their tools that are not on the keyboard. `logo`: the key's name in
