@@ -42,7 +42,7 @@ function Painting({ p, lit, large }: { p: Project; lit: boolean; large?: boolean
         {large && <LargeNight id={p.id} />}
         <span data-window className="wall-window">
           <img
-            src={shot(p.id, 'tablet')}
+            src={shot(p.id)}
             alt=""
             loading="lazy"
             decoding="async"
@@ -75,10 +75,7 @@ export default function ProjectWall() {
   // The painting the camera goes to, and all those it has been to
   const [to, setTo] = useState<number | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
-  const [detail, setDetail] = useState<{ id: Project['id']; from: HTMLElement | null }>({
-    id: projects[0].id,
-    from: null,
-  });
+  const [detail, setDetail] = useState<Project['id'] | null>(null);
 
   const go = (i: number) => {
     camera.current ??= createCamera(wall.current!, dialog.current!, film.current!);
@@ -95,9 +92,8 @@ export default function ProjectWall() {
   };
 
   useEffect(() => {
-    // The skills review opens a project out of its own link, without coming back up here
-    const onProject = (e: Event) =>
-      setDetail((e as CustomEvent<{ id: Project['id']; from: HTMLElement }>).detail);
+    // The skills review opens a project where it is, without coming back up here
+    const onProject = (e: Event) => setDetail((e as CustomEvent<Project['id']>).detail);
     // And from a project's details, one goes to a skill
     const onSkill = () => {
       camera.current?.shut();
@@ -168,25 +164,19 @@ export default function ProjectWall() {
           )}
         </div>
         <div className="wall-shade pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-250 group-data-in/in:opacity-100 group-data-in/in:delay-400 group-data-in/in:duration-500" />
-        {near && (
-          <ProjectStory
-            to={to}
-            go={go}
-            back={back}
-            onDetail={(id, from) => setDetail({ id, from })}
-          />
-        )}
+        {near && <ProjectStory to={to} go={go} back={back} onDetail={setDetail} />}
       </dialog>
 
-      <ProjectDetail
-        project={projects.find((p) => p.id === detail.id)!}
-        from={detail.from}
-        onClosed={() => {
-          setDetail((d) => ({ ...d, from: null }));
-          // Still under it, the painting it was opened from
-          if (dialog.current?.open) lockScroll(true);
-        }}
-      />
+      {detail && (
+        <ProjectDetail
+          project={projects.find((p) => p.id === detail)!}
+          onClosed={() => {
+            setDetail(null);
+            // Still under it, the painting it was opened from
+            if (dialog.current?.open) lockScroll(true);
+          }}
+        />
+      )}
     </>
   );
 }

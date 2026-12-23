@@ -23,7 +23,7 @@ export default function ProjectStory({
   to: number | null;
   go: (i: number) => void;
   back: (fromKeyboard: boolean) => void;
-  onDetail: (id: Project['id'], from: HTMLElement) => void;
+  onDetail: (id: Project['id']) => void;
 }) {
   // Elsewhere, a sentence and the names of the tools: all must fit, nothing scrolls here
   const roomy = useMediaQuery('(min-width: 64rem) and (min-height: 46rem)');
@@ -70,7 +70,7 @@ export default function ProjectStory({
                 type="button"
                 aria-haspopup="dialog"
                 aria-label={`${ui.seeProject} : ${p.title}`}
-                onClick={(e) => onDetail(p.id, e.currentTarget)}
+                onClick={() => onDetail(p.id)}
                 className={LINK}
               >
                 {ui.seeProject}

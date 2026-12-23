@@ -1,8 +1,9 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { stage, ui } from '../data/content';
 import useReveal from '../hooks/useReveal';
 import orangeLogo from '../assets/logos/orange.svg';
 import Aurora from '../components/Aurora';
+import MissionDetail from '../components/MissionDetail';
 import MissionKeys from '../components/MissionKeys';
 import clsx from '../lib/clsx';
 
@@ -13,6 +14,7 @@ export default function Stage() {
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
+  const [detail, setDetail] = useState(false);
   useReveal(root);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -30,7 +32,7 @@ export default function Stage() {
       tabIndex={-1}
       aria-labelledby="stage-title"
       data-theme="dark"
-      className="relative flow-root pb-12 text-white outline-none md:pb-16"
+      className="relative flow-root pb-20 text-white outline-none md:pb-28"
     >
       <div className="aurora-head frame">
         <Aurora view="stage" />
@@ -125,7 +127,7 @@ export default function Stage() {
                 role="tabpanel"
                 aria-labelledby={`mission-tab-${i}`}
                 className={clsx(
-                  'transition-[opacity,visibility] duration-300 [grid-area:1/1]',
+                  'relative transition-[opacity,visibility] duration-300 [grid-area:1/1]',
                   i === active ? 'visible opacity-100' : 'invisible opacity-0',
                 )}
               >
@@ -141,27 +143,34 @@ export default function Stage() {
                 <p className="mt-3 max-w-[52ch] text-[clamp(1.375rem,1.2rem+0.8vw,1.875rem)] leading-snug text-pretty text-white/70">
                   {m.detail}
                 </p>
-                {/* Under the keys up to lg: beside them, a long name (JavaScript) sent the link to the next line */}
-                <div className="mt-16 flex flex-col items-start justify-between gap-x-6 gap-y-4 lg:flex-row lg:items-center">
-                  {/* Every panel has its keys, so that each is as tall as when shown (the grid cell takes the
-                      tallest; without them, the tabs moved) */}
+                {/* Every panel has its keys, so that each is as tall as when shown (the grid cell takes the tallest;
+                    without them, the tabs moved) */}
+                <div className="mt-16">
                   <MissionKeys tools={m.tools} />
-                  {m.url && (
-                    <a
-                      href={m.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-body decoration-orange inline-flex min-h-11 items-center font-medium underline decoration-2 underline-offset-4 hover:decoration-white"
-                    >
-                      {ui.seeSite}
-                    </a>
-                  )}
+                </div>
+                {/* Level with the last tab: they share the height of the panel. Under the keys up to lg: beside them, a
+                    long name (JavaScript) had no room */}
+                <div
+                  style={{ '--tab': `${100 / stage.missions.length}%` } as CSSProperties}
+                  className="flex items-center max-lg:mt-4 lg:absolute lg:right-0 lg:bottom-0 lg:h-(--tab)"
+                >
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label={`${ui.seeMission} : ${m.title}`}
+                    onClick={() => setDetail(true)}
+                    className="text-body decoration-orange min-h-11 cursor-pointer font-medium underline decoration-2 underline-offset-4 hover:decoration-white"
+                  >
+                    {ui.seeMission}
+                  </button>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      {detail && <MissionDetail index={active} go={setActive} onClosed={() => setDetail(false)} />}
     </section>
   );
 }

@@ -225,10 +225,8 @@ export type Project = {
   }[];
 };
 
-// The card over a project's details (ProjectDetail). Recruiters read this: "compétence" is the only BUT word
+// At the end of a project's details (ProjectDetail). Recruiters read this: "compétence" is the only BUT word
 export const butLinks = {
-  open: 'Voir le lien avec les compétences du BUT',
-  back: 'Retour au projet',
   title: 'Compétences du BUT',
   intro:
     'Mon BUT Informatique me forme à six compétences : réaliser, optimiser, administrer, gérer, conduire et collaborer. Voici celles que ce projet m’a fait travailler.',
@@ -546,35 +544,192 @@ export const bilan = {
 
 /* ---------- Stage ---------- */
 
-// tab: its short name, in the list of missions
-export type Mission = { title: string; tab: string; detail: string; tools: string[]; url?: string };
+// file = name in src/assets/missions (without .webp), size = its width and height
+export type Shot = { file: string; size: [number, number]; alt: string; caption: string };
+export type Part = { title: string; text: string; shots?: Shot[] };
+// tab: its short name, in the list of missions. summary and parts: its details
+export type Mission = {
+  title: string;
+  tab: string;
+  detail: string;
+  tools: string[];
+  when: string;
+  summary: string;
+  parts: Part[];
+  url?: string;
+};
 
 export const stage = {
   heading: ['Mon stage chez', 'Orange'],
   // Non-breaking hyphen: the line never breaks inside "Full-Stack"
   role: 'Développeur Full‑Stack & Power Platform',
   year: '2026',
+  // Above the title of each mission's details, before its dates
+  context: 'Stage chez Orange',
   intro:
-    'Mon stage de 2e année s’est déroulé chez Orange, à Balma. J’y ai construit des outils internes avec la Power Platform de Microsoft et développé deux sites web.',
+    'Mon stage de 2e année s’est déroulé chez Orange, à Balma. J’y ai construit des outils internes avec la Power Platform de Microsoft et travaillé sur deux sites web.',
   missions: [
     {
       title: 'Deux applications Power Apps',
       tab: 'Applications Power Apps',
       detail: 'Connectées à SharePoint, avec des flux automatisés grâce à Power Automate.',
       tools: ['Power Apps', 'SharePoint', 'Power Automate'],
+      when: 'Mars à mai 2026',
+      summary:
+        'L’une suit des requêtes, l’autre envoie un message dans Teams à partir d’un formulaire. J’ai créé la première dès le début du stage, puis je l’ai enrichie en semaine 10.',
+      parts: [
+        {
+          title: 'Suivre des requêtes',
+          text: 'L’application liste les requêtes, les filtre par statut (active ou inactive) et permet d’en créer, d’en modifier ou d’en supprimer. Les données sont stockées dans des listes SharePoint.',
+          shots: [
+            {
+              file: 'apps-requetes',
+              size: [1089, 614],
+              alt: 'Application Power Apps : la liste des requêtes avec leur date et leur statut',
+              caption: 'La liste des requêtes dans Power Apps',
+            },
+          ],
+        },
+        {
+          title: 'Automatiser les mises à jour',
+          text: 'Quand une requête est créée, modifiée ou supprimée, un flux Power Automate met à jour la liste SharePoint et un fichier Excel centralisé.',
+          shots: [
+            {
+              file: 'apps-flux',
+              size: [805, 671],
+              alt: 'Flux Power Automate : une ligne est ajoutée dans Excel, puis la requête est rangée selon son statut',
+              caption: 'Le flux lancé à la création d’une requête',
+            },
+          ],
+        },
+        {
+          title: 'Visualiser les requêtes',
+          text: 'Ce fichier Excel alimente un tableau de bord Power BI : nombre de requêtes, statuts et évolution par mois.',
+          shots: [
+            {
+              file: 'apps-powerbi',
+              size: [1425, 796],
+              alt: 'Tableau de bord Power BI : nombre de requêtes actives, inactives et modifiées, et graphiques par mois',
+              caption: 'Le tableau de bord, avec des requêtes de test',
+            },
+          ],
+        },
+        {
+          title: 'Prévenir une équipe dans Teams',
+          text: 'La seconde application est un formulaire. Dès qu’il est envoyé, un flux publie son contenu dans une conversation Teams : les membres sont prévenus sans intervention manuelle.',
+          shots: [
+            {
+              file: 'apps-formulaire',
+              size: [1127, 638],
+              alt: 'Application Power Apps : un formulaire avec un titre, une date, une personne et un choix',
+              caption: 'Le formulaire dans Power Apps',
+            },
+            {
+              file: 'apps-teams',
+              size: [660, 371],
+              alt: 'Conversation Teams : les messages publiés automatiquement après l’envoi du formulaire',
+              caption: 'Les messages reçus dans Teams',
+            },
+          ],
+        },
+      ],
     },
     {
       title: 'Un rapport Power BI',
       tab: 'Rapport Power BI',
       detail: 'Un rapport complet pour analyser et visualiser l’inventaire du parc de serveurs.',
       tools: ['Power BI'],
+      when: 'À partir d’avril 2026',
+      summary:
+        'Un rapport pour visualiser et analyser le parc de serveurs d’une entité d’Orange France.',
+      parts: [
+        {
+          title: 'Montrer l’état du parc',
+          text: 'Une vue d’ensemble, puis une page pour Windows et une pour Linux. On y voit combien de serveurs sont conformes, bientôt obsolètes ou obsolètes.',
+          shots: [
+            {
+              file: 'powerbi',
+              size: [988, 554],
+              alt: 'Rapport Power BI : nombre de serveurs Windows et Linux, et leur état par graphique',
+              caption: 'La vue d’ensemble du rapport. Les chiffres affichés sont fictifs.',
+            },
+          ],
+        },
+        {
+          title: 'Réunir les données',
+          text: 'Les serveurs étaient décrits dans deux fichiers Excel. Je les ai consolidés avec Power Query.',
+        },
+        {
+          title: 'Calculer les indicateurs',
+          text: 'Des mesures donnent le nombre total de serveurs et la répartition entre Windows et Linux.',
+        },
+      ],
     },
     {
       title: 'Un site de sensibilisation cyber',
       tab: 'Site cyber',
       detail:
-        'Développé en HTML, CSS et JavaScript pour être diffusé sur les canaux internes d’Orange.',
+        'Un site généré par IA, restructuré et amélioré pour être diffusé sur les canaux internes d’Orange.',
       tools: ['HTML', 'CSS', 'JavaScript'],
+      when: 'Avril 2026',
+      summary:
+        'Un site qui apprend à reconnaître le phishing. Je l’ai reçu généré par une IA : j’ai repris son code, puis je l’ai amélioré.',
+      parts: [
+        {
+          title: 'Le point de départ',
+          text: 'Tout le site tenait dans un seul fichier HTML, sans organisation.',
+          shots: [
+            {
+              file: 'cyber-avant',
+              size: [1600, 715],
+              alt: 'La page principale du site avant mon travail',
+              caption: 'La page principale, avant',
+            },
+          ],
+        },
+        {
+          title: 'Un code réorganisé',
+          text: 'J’ai séparé le HTML, le CSS et le JavaScript en plusieurs fichiers, rangés dans des dossiers cohérents et plus faciles à maintenir.',
+          shots: [
+            {
+              file: 'cyber-fichiers',
+              size: [350, 529],
+              alt: 'L’arborescence du projet : dossiers assets, css, js et pages',
+              caption: 'L’arborescence, après',
+            },
+          ],
+        },
+        {
+          title: 'Quatre langues, tous les écrans',
+          text: 'Le site existe en français, en anglais, en espagnol et en arabe. J’ai aussi créé une page d’accueil et adapté l’affichage à toutes les tailles d’écran.',
+          shots: [
+            {
+              file: 'cyber-accueil',
+              size: [1600, 702],
+              alt: 'La page d’accueil : « Mettez votre vigilance à l’épreuve contre le phishing ! »',
+              caption: 'La nouvelle page d’accueil',
+            },
+            {
+              file: 'cyber-arabe',
+              size: [1600, 776],
+              alt: 'La page principale en arabe',
+              caption: 'La page principale en arabe',
+            },
+          ],
+        },
+        {
+          title: 'Une accessibilité mesurée',
+          text: 'J’ai évalué le site avec des outils comme WAVE, qui vérifie notamment le contraste des couleurs, la taille des polices et le sous-titrage des vidéos.',
+          shots: [
+            {
+              file: 'cyber-apres',
+              size: [1600, 772],
+              alt: 'La page principale du site après mon travail',
+              caption: 'La page principale, après',
+            },
+          ],
+        },
+      ],
       url: 'https://sitewebcyber.z43.web.core.windows.net/pages/index.html',
     },
     {
@@ -582,6 +737,34 @@ export const stage = {
       tab: 'Portfolio full-stack',
       detail: 'Front en React, back en Node.js et Express, avec une API REST.',
       tools: ['React', 'Node.js', 'Express', 'API REST'],
+      when: 'Mars et avril 2026',
+      summary: 'Un site qui présente mes missions, les équipes et mon expérience chez Orange.',
+      parts: [
+        {
+          title: 'Présenter le stage',
+          text: 'Chaque mission a sa page de détail. Depuis le site, on peut en ajouter, les modifier ou les filtrer par encadrant.',
+          shots: [
+            {
+              file: 'portfolio-accueil',
+              size: [1440, 810],
+              alt: 'La page d’accueil du portfolio : « Bienvenue sur mon site »',
+              caption: 'La page d’accueil',
+            },
+          ],
+        },
+        {
+          title: 'Relier le front et le back',
+          text: 'Le front en React appelle une API REST en Node.js et Express. Elle lit, ajoute, modifie et supprime les missions, enregistrées dans un fichier JSON.',
+          shots: [
+            {
+              file: 'portfolio-architecture',
+              size: [1680, 892],
+              alt: 'Schéma : le navigateur affiche le front en React, qui échange en HTTP avec l’API Express et son fichier missions.json',
+              caption: 'L’architecture du site',
+            },
+          ],
+        },
+      ],
     },
   ] satisfies Mission[],
   takeaway:
@@ -736,10 +919,12 @@ export const ui = {
   seeProject: 'Voir le détail',
   allProjects: 'Retour',
   nextProject: 'Suivant',
-  closeProject: 'Fermer le détail du projet',
+  did: 'Ce que j’ai fait',
   toProjects: 'Ces outils, je les ai mis en pratique dans mes projets',
   orangeLogo: 'Logo Orange',
   missions: 'Mes missions',
+  seeMission: 'Voir en détail',
+  nextMission: 'Mission suivante',
   seeSite: 'Voir le site',
   email: 'E-mail',
   map: 'Carte',

@@ -23,14 +23,11 @@ const DARK = SKILLS.map((_, i) => (i === SKILLS.length - 1 ? 'dark-last' : 'dark
 const PLACE = layout('bilan', DARK, 4.6);
 const MOVE: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
-// A project opens right here, out of its link (ProjectWall listens); the stage is a section further down
+// A project opens right here, over the review (ProjectWall listens); the stage is a section further down
 function showProof(e: MouseEvent<HTMLAnchorElement>, proof: BilanProof) {
   e.preventDefault();
   if (proof.href) scrollToHash(proof.href);
-  else {
-    const detail = { id: proof.project, from: e.currentTarget };
-    window.dispatchEvent(new CustomEvent('show-project', { detail }));
-  }
+  else window.dispatchEvent(new CustomEvent('show-project', { detail: proof.project }));
 }
 
 /**
@@ -44,7 +41,7 @@ export default function Bilan() {
   const [active, setActive] = useState(0);
   useReveal(root);
 
-  // A project's card leads here: its skill shows on arrival (ProjectDetail)
+  // A project's details lead here: its skill shows on arrival (ProjectDetail)
   useEffect(() => {
     const onShow = (e: Event) => {
       const { detail: name } = e as CustomEvent<string>;

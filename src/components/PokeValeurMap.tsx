@@ -156,233 +156,113 @@ const ACTIONS = [
   'si échec, ceux de la veille restent',
 ];
 
-/** How PokéValeur is put together, in its project's details: upright beside the text, wide above it on a tablet. */
+/** How PokéValeur is put together, in its project's details. Not on a phone: its words would be too small. */
 export default function PokeValeurMap() {
   return (
-    <div className="bg-coal flex size-full items-center justify-center p-4 max-lg:px-14">
-      {/* Shared arrowheads, never display: none (an arrowhead defined in a hidden SVG is not drawn) */}
-      <svg className="absolute size-0">
-        <Head />
-      </svg>
-      {/* Computer: beside the text, taller than wide */}
-      <svg viewBox="0 0 600 760" className="size-full max-lg:hidden">
-        <text x={250} y={24} className="fill-white/40 text-[11px] tracking-[0.12em]">
-          SOURCES DE PRIX
-        </text>
-        <Box
-          x={250}
-          y={36}
-          w={158}
-          h={80}
-          title="Cardmarket"
-          lines={['Prix publics', '80 000 produits']}
-        />
-        <Box
-          x={422}
-          y={36}
-          w={158}
-          h={80}
-          title="TCGdex"
-          lines={['Numéro Cardmarket', 'de chaque carte']}
-        />
-        <Arrow d="M329 116v96" />
-        <Arrow d="M501 116v96" />
-        <Label x={415} y={168} end>
-          lit chaque nuit
-        </Label>
+    <svg aria-hidden viewBox="0 0 600 760" className="mt-8 w-full max-md:hidden">
+      <Head />
+      <text x={250} y={24} className="fill-white/40 text-[11px] tracking-[0.12em]">
+        SOURCES DE PRIX
+      </text>
+      <Box
+        x={250}
+        y={36}
+        w={158}
+        h={80}
+        title="Cardmarket"
+        lines={['Prix publics', '80 000 produits']}
+      />
+      <Box
+        x={422}
+        y={36}
+        w={158}
+        h={80}
+        title="TCGdex"
+        lines={['Numéro Cardmarket', 'de chaque carte']}
+      />
+      <Arrow d="M329 116v96" />
+      <Arrow d="M501 116v96" />
+      <Label x={415} y={168} end>
+        lit chaque nuit
+      </Label>
 
-        <Box
-          x={20}
-          y={220}
-          w={150}
-          h={128}
-          title="Dépôt GitHub"
-          logos={['git']}
-          lines={['Code de l’app', 'Branche backups']}
-        />
-        <Box
-          x={250}
-          y={220}
-          w={330}
-          h={128}
-          title="GitHub Actions"
-          logos={['githubactions']}
-          lines={ACTIONS}
-        />
-        <Arrow d="M170 252h78" />
-        <Label x={190} y={244}>
-          code
-        </Label>
-        <Arrow d="M250 296h-78" />
-        <Label x={177} y={316}>
-          sauvegarde
-        </Label>
-        <Label x={177} y={331}>
-          du dimanche
-        </Label>
+      <Box
+        x={20}
+        y={220}
+        w={150}
+        h={128}
+        title="Dépôt GitHub"
+        logos={['git']}
+        lines={['Code de l’app', 'Branche backups']}
+      />
+      <Box
+        x={250}
+        y={220}
+        w={330}
+        h={128}
+        title="GitHub Actions"
+        logos={['githubactions']}
+        lines={ACTIONS}
+      />
+      <Arrow d="M170 252h78" />
+      <Label x={190} y={244}>
+        code
+      </Label>
+      <Arrow d="M250 296h-78" />
+      <Label x={177} y={316}>
+        sauvegarde
+      </Label>
+      <Label x={177} y={331}>
+        du dimanche
+      </Label>
 
-        <Arrow d="M330 348v64" />
-        <Label x={340} y={384}>
-          écrit les prix
-        </Label>
-        <Arrow d="M520 412v-62" />
-        <Label x={530} y={384}>
-          relance
-        </Label>
-        <Supabase x={250} y={418} w={330} h={160} />
+      <Arrow d="M330 348v64" />
+      <Label x={340} y={384}>
+        écrit les prix
+      </Label>
+      <Arrow d="M520 412v-62" />
+      <Label x={530} y={384}>
+        relance
+      </Label>
+      <Supabase x={250} y={418} w={330} h={160} />
 
-        <Arrow d="M100 348v294" />
-        <Label x={110} y={490}>
-          push sur main
-        </Label>
-        <Label x={110} y={505}>
-          déploiement
-        </Label>
-        <Box
-          x={20}
-          y={648}
-          w={150}
-          h={96}
-          title="Cloudflare"
-          lines={['Pages : héberge', 'l’application']}
-        />
-        <Arrow d="M170 696h78" />
-        <Label x={214} y={688} end>
-          sert
-        </Label>
+      <Arrow d="M100 348v294" />
+      <Label x={110} y={490}>
+        push sur main
+      </Label>
+      <Label x={110} y={505}>
+        déploiement
+      </Label>
+      <Box
+        x={20}
+        y={648}
+        w={150}
+        h={96}
+        title="Cloudflare"
+        lines={['Pages : héberge', 'l’application']}
+      />
+      <Arrow d="M170 696h78" />
+      <Label x={214} y={688} end>
+        sert
+      </Label>
 
-        <Arrow d="M330 580v62" both />
-        <Label x={340} y={616}>
-          collection et prix
-        </Label>
-        <Arrow d="M520 642v-62" />
-        <Label x={530} y={616}>
-          Actualiser
-        </Label>
-        <Box
-          x={250}
-          y={648}
-          w={330}
-          h={96}
-          title="PWA · iPhone et Mac"
-          logos={['react', 'typescript']}
-          lines={[
-            'Tableau de bord, courbes de valeur',
-            'Scan d’une carte par photo (Tesseract.js)',
-          ]}
-        />
-      </svg>
-
-      {/* Tablet: a wide band above the text */}
-      <svg viewBox="0 0 900 370" className="size-full lg:hidden">
-        <Box
-          x={10}
-          y={10}
-          w={160}
-          h={80}
-          title="Cardmarket"
-          lines={['Prix publics', '80 000 produits']}
-        />
-        <Box
-          x={10}
-          y={100}
-          w={160}
-          h={80}
-          title="TCGdex"
-          lines={['Numéro Cardmarket', 'de chaque carte']}
-        />
-        <Arrow d="M170 50h48" />
-        <Arrow d="M170 140h48" />
-        <Label x={194} y={42} end>
-          lit
-        </Label>
-
-        <Box
-          x={220}
-          y={10}
-          w={200}
-          h={170}
-          title="GitHub Actions"
-          logos={['githubactions']}
-          lines={[
-            'Chaque nuit à 3 h 23,',
-            'garde les prix de ma',
-            'collection et la valeur',
-            'du jour ; si échec,',
-            'ceux de la veille',
-          ]}
-        />
-        <Arrow d="M420 60h78" />
-        <Label x={430} y={52}>
-          écrit les prix
-        </Label>
-        <Arrow d="M500 130h-78" />
-        <Label x={440} y={150}>
-          relance
-        </Label>
-        <Supabase x={500} y={10} w={390} h={160} />
-
-        <Arrow d="M270 238v-56" />
-        <Label x={280} y={214}>
-          code
-        </Label>
-        <Arrow d="M370 182v56" />
-        <Label x={380} y={207}>
-          sauvegarde
-        </Label>
-        <Label x={380} y={222}>
-          du dimanche
-        </Label>
-        <Box
-          x={220}
-          y={240}
-          w={200}
-          h={120}
-          title="Dépôt GitHub"
-          logos={['git']}
-          lines={['Code de l’application', 'Branche backups']}
-        />
-
-        <Arrow d="M420 300h78" />
-        <Label x={430} y={276}>
-          push
-        </Label>
-        <Label x={430} y={290}>
-          sur main
-        </Label>
-        <Label x={430} y={320}>
-          déploiement
-        </Label>
-        <Box
-          x={500}
-          y={240}
-          w={160}
-          h={120}
-          title="Cloudflare"
-          lines={['Pages : héberge', 'l’application']}
-        />
-        <Arrow d="M660 300h38" />
-        <Label x={662} y={290}>
-          sert
-        </Label>
-        <Box
-          x={700}
-          y={240}
-          w={190}
-          h={120}
-          title="PWA"
-          logos={['react', 'typescript']}
-          lines={['iPhone et Mac', 'Tableau de bord', 'Scan par photo']}
-        />
-        <Arrow d="M750 172v66" both />
-        <Label x={742} y={214} end>
-          collection et prix
-        </Label>
-        <Arrow d="M850 238v-66" />
-        <Label x={842} y={214} end>
-          Actualiser
-        </Label>
-      </svg>
-    </div>
+      <Arrow d="M330 580v62" both />
+      <Label x={340} y={616}>
+        collection et prix
+      </Label>
+      <Arrow d="M520 642v-62" />
+      <Label x={530} y={616}>
+        Actualiser
+      </Label>
+      <Box
+        x={250}
+        y={648}
+        w={330}
+        h={96}
+        title="PWA · iPhone et Mac"
+        logos={['react', 'typescript']}
+        lines={['Tableau de bord, courbes de valeur', 'Scan d’une carte par photo (Tesseract.js)']}
+      />
+    </svg>
   );
 }
