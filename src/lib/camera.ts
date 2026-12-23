@@ -137,13 +137,18 @@ export function createCamera(wall: HTMLElement, dialog: HTMLDialogElement, film:
   // A finger on it scrolled the page underneath on an iPhone, despite lockScroll (as in ProjectDetail)
   dialog.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
+  const leave = () => {
+    removeEventListener('resize', refit);
+    wall.style.visibility = '';
+    lockScroll(false);
+  };
+  // Chrome closes the dialog by itself on a second Escape in a row, whatever onCancel says: the wall stayed hidden
+  dialog.addEventListener('close', leave);
   /** At once, without the way back. */
   const shut = () => {
     if (!dialog.open) return;
-    removeEventListener('resize', refit);
-    wall.style.visibility = '';
     dialog.close();
-    lockScroll(false);
+    leave();
   };
   return {
     shut,
